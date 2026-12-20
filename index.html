@@ -179,7 +179,7 @@
             <!-- PENCARIAN CEPAT -->
             <div class="px-4 pb-4 relative">
                 <div class="relative">
-                    <input type="text" id="global-search" placeholder="Cari penceramah, judul kultum, agenda, masjid..." autocomplete="off"
+                    <input type="text" id="global-search" placeholder="Cari penceramah, imam, judul kultum, agenda..." autocomplete="off"
                         class="w-full bg-white/95 border border-slate-200/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 rounded-2xl pl-4 pr-11 py-3 text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 shadow-sm focus:outline-none transition-all">
                     <button type="button" id="btn-clear-search" class="hidden absolute right-10 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
                         <i class="fa-solid fa-circle-xmark"></i>
@@ -212,7 +212,7 @@
                                     <path d="M16 25L24 21L32 25" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
                                 </svg>
                             </div>
-                            <span class="text-[11px] sm:text-xs font-bold text-slate-700 leading-tight">Kultum Subuh</span>
+                            <span class="text-[11px] sm:text-xs font-bold text-slate-700 leading-tight">Kultum & Imam</span>
                         </button>
 
                         <button type="button" onclick="openJadwalTab('agenda')" class="menu-tile flex flex-col items-center gap-2 group">
@@ -358,7 +358,7 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 2: JADWAL (KULTUM SUBUH + JUDUL & AGENDA)            -->
+        <!-- VIEW 2: JADWAL (TABEL RINGKAS 3 KOLOM KULTUM & IMAM)      -->
         <!-- ========================================================= -->
         <section id="view-jadwal" class="view-section hidden">
             <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
@@ -377,7 +377,7 @@
             <div class="px-4 pt-4">
                 <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-2xl">
                     <button type="button" id="subtab-btn-kultum" onclick="openJadwalTab('kultum')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-emerald-700 shadow-sm">
-                        <i class="fa-solid fa-microphone-lines mr-1"></i> Kultum Subuh
+                        <i class="fa-solid fa-microphone-lines mr-1"></i> Kultum & Imam
                     </button>
                     <button type="button" id="subtab-btn-agenda" onclick="openJadwalTab('agenda')" class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600">
                         <i class="fa-solid fa-calendar-days mr-1"></i> Agenda Kegiatan
@@ -385,27 +385,30 @@
                 </div>
             </div>
 
+            <!-- TABEL RINGKAS 3 KOLOM: TANGGAL | KULTUM SUBUH | IMAM -->
             <div id="subpanel-kultum" class="px-4 pt-4 space-y-3">
                 <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                    <div class="px-4 py-3 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-emerald-800">Daftar Penceramah Ba'da Subuh</span>
-                        <span id="kultum-count" class="text-[11px] font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">0 jadwal</span>
+                    <div class="px-3.5 py-3 bg-emerald-50/80 border-b border-emerald-100 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-emerald-900">Jadwal Kultum Subuh & Imam Sholat</span>
+                            <span id="kultum-count" class="text-[10px] font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0">0 jadwal</span>
+                        </div>
+                        <p class="text-[10px] text-emerald-700/90 font-medium">
+                            <i class="fa-solid fa-circle-info mr-1"></i>Imam bertugas untuk Sholat Maghrib, Isya', Tarawih & Subuh
+                        </p>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200">
-                                <tr>
-                                    <th class="py-3 px-2.5 whitespace-nowrap">Tgl Hijriyah</th>
-                                    <th class="py-3 px-2 whitespace-nowrap">Tanggal</th>
-                                    <th class="py-3 px-2.5 min-w-[115px]">Penceramah</th>
-                                    <th class="py-3 px-2.5 min-w-[140px]">Judul Kultum</th>
-                                </tr>
-                            </thead>
-                            <tbody id="kultum-tbody" class="divide-y divide-slate-100">
-                                <tr><td colspan="4" class="py-8 text-center text-slate-400">⏳ Memuat jadwal kultum Subuh...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <table class="w-full text-left text-xs table-fixed">
+                        <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-2.5 w-[27%]">Tanggal</th>
+                                <th class="py-2.5 px-2 w-[45%]">Kultum Subuh</th>
+                                <th class="py-2.5 px-2.5 w-[28%]">Imam</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kultum-tbody" class="divide-y divide-slate-100">
+                            <tr><td colspan="3" class="py-8 text-center text-slate-400">⏳ Memuat jadwal kultum & imam...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -851,7 +854,7 @@
                             <i class="fa-solid fa-chevron-right text-emerald-600 text-lg"></i>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
-                            Untuk mengelola <strong>ZIS & Fidyah Al-Marhamah</strong>, <strong>Infak Harian (Tarawih & Subuh)</strong>, <strong>Jadwal & Judul Kultum Subuh</strong>, <strong>Agenda</strong>, dan <strong>Galeri Foto</strong>.
+                            Untuk mengelola <strong>ZIS & Fidyah Al-Marhamah</strong>, <strong>Infak Harian (Tarawih & Subuh)</strong>, <strong>Jadwal Kultum & Imam</strong>, <strong>Agenda</strong>, dan <strong>Galeri Foto</strong>.
                         </p>
                     </button>
 
@@ -953,7 +956,7 @@
                             2. Infak Harian
                         </button>
                         <button type="button" id="adm-alm-tab3" onclick="switchAlmSubTab('umum')" class="py-2 px-2 rounded-xl text-[11px] font-bold text-slate-600">
-                            3. Kultum & Info
+                            3. Kultum & Imam
                         </button>
                     </div>
 
@@ -1070,13 +1073,13 @@
                         </details>
                     </div>
 
-                    <!-- SUB-PANEL 3: KULTUM, AGENDA & GALERI -->
+                    <!-- SUB-PANEL 3: KULTUM, IMAM, AGENDA & GALERI -->
                     <div id="adm-alm-panel-umum" class="hidden space-y-4">
                         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <div>
-                                    <h4 class="text-sm font-extrabold text-slate-800">Jadwal & Judul Kultum Subuh</h4>
-                                    <p class="text-[11px] text-slate-500">Tanggal otomatis urut (mulai 8 Feb 2027) & bisa ubah lewat kalender. Ketuk <strong>+ Jadwal</strong> di kanan tiap baris.</p>
+                                    <h4 class="text-sm font-extrabold text-slate-800">Jadwal Kultum Subuh & Imam</h4>
+                                    <p class="text-[11px] text-slate-500">Tanggal otomatis urut (mulai 8 Feb 2027). Imam merangkap Maghrib, Isya', Tarawih & Subuh. Ketuk <strong>+ Jadwal</strong> di kanan tiap baris.</p>
                                 </div>
                                 <button type="button" id="btn-add-kultum" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0 shadow-sm">
                                     <i class="fa-solid fa-plus mr-1"></i> Jadwal
@@ -1113,7 +1116,7 @@
 
                         <button type="button" id="btn-save-umum-alm" class="w-full py-3.5 rounded-xl strip-gradient text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Simpan Kultum, Agenda & Galeri</span>
+                            <span>Simpan Kultum, Imam, Agenda & Galeri</span>
                         </button>
                     </div>
                 </div>
@@ -1632,22 +1635,27 @@
             return m ? Number(m[1]) : fallbackNum;
         };
 
-        // --- PARSER PENCERAMAH & JUDUL KULTUM ---
+        // --- PARSER PENCERAMAH, JUDUL KULTUM & IMAM (KOMPATIBEL 3–5 KOLOM SHEETS) ---
         const parseKultumFields = (item) => {
             const rawP = String(item?.penceramah_subuh || item?.subuh || item?.penceramah || '').trim();
             const rawJ = String(item?.judul || item?.judul_kultum || item?.tema || '').trim();
+            const rawI = String(item?.imam || item?.imam_sholat || '').trim();
             if (rawP.includes('||')) {
-                const [p, ...rest] = rawP.split('||');
+                const parts = rawP.split('||').map((s) => s.trim());
                 return {
-                    penceramah: p.trim(),
-                    judul: rawJ || rest.join('||').trim()
+                    penceramah: parts[0] || '',
+                    judul: rawJ || parts[1] || '',
+                    imam: rawI || parts[2] || ''
                 };
             }
             return {
                 penceramah: rawP,
-                judul: rawJ
+                judul: rawJ,
+                imam: rawI
             };
         };
+
+        const cleanPipe = (s) => String(s ?? '').replace(/\|\|/g, '|').trim();
 
         // --- FORMATTER ANGKA & RIBUAN ---
         const formatRp = (num) => {
@@ -2052,23 +2060,38 @@
             setElText('zis-fidyah', formatRp(fidyah));
             setElText('zis-infak-umum', formatRp(infakUmum));
 
-            // 2. Kultum Subuh
+            // 2. Kultum Subuh & Imam (TABEL RINGKAS 3 KOLOM)
             const kultum = Array.isArray(data.jadwal_kultum || data.kultum) ? (data.jadwal_kultum || data.kultum) : [];
             setElText('kultum-count', `${kultum.length} jadwal`);
             const kultumTbody = document.getElementById('kultum-tbody');
             if (kultum.length === 0) {
-                kultumTbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada jadwal kultum Subuh.</td></tr>';
+                kultumTbody.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-slate-400">Belum ada jadwal kultum & imam.</td></tr>';
             } else {
                 kultumTbody.innerHTML = kultum.map((item, idx) => {
                     const hijri = formatHariRamadhan(item.hari, idx);
                     const tgl = formatTanggalIndo(item.tanggal);
                     const parsed = parseKultumFields(item);
+                    const penceramahHtml = `<div class="font-bold text-slate-800 leading-snug break-words">${escapeHTML(parsed.penceramah || '-')}</div>`;
+                    const judulHtml = parsed.judul
+                        ? `<div class="text-[11px] text-slate-500 leading-snug mt-0.5 break-words">${escapeHTML(parsed.judul)}</div>`
+                        : '';
+                    const imamHtml = parsed.imam
+                        ? `<div class="font-bold text-teal-800 leading-snug break-words">${escapeHTML(parsed.imam)}</div>`
+                        : `<div class="text-slate-400">-</div>`;
+
                     return `
                         <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}">
-                            <td class="py-3 px-2.5 font-bold text-emerald-700 whitespace-nowrap align-top">${escapeHTML(hijri)}</td>
-                            <td class="py-3 px-2 text-slate-500 whitespace-nowrap align-top">${escapeHTML(tgl)}</td>
-                            <td class="py-3 px-2.5 font-semibold text-slate-800 align-top">${escapeHTML(parsed.penceramah || '-')}</td>
-                            <td class="py-3 px-2.5 text-slate-600 align-top">${escapeHTML(parsed.judul || '-')}</td>
+                            <td class="py-3 px-2.5 align-top">
+                                <div class="font-extrabold text-emerald-700 leading-tight">${escapeHTML(hijri)}</div>
+                                <div class="text-[10px] text-slate-400 font-medium mt-0.5">${escapeHTML(tgl)}</div>
+                            </td>
+                            <td class="py-3 px-2 align-top">
+                                ${penceramahHtml}
+                                ${judulHtml}
+                            </td>
+                            <td class="py-3 px-2.5 align-top">
+                                ${imamHtml}
+                            </td>
                         </tr>
                     `;
                 }).join('');
@@ -2287,14 +2310,14 @@
                 }
             }
 
-            const newCard = appendAdmKultum(`${nextDayNum} Ramadhan`, nextISO, '', '', rows.length);
+            const newCard = appendAdmKultum(`${nextDayNum} Ramadhan`, nextISO, '', '', '', rows.length);
             if (scrollAndFocus && newCard) {
                 newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 setTimeout(() => newCard.querySelector('.row-kultum-penceramah')?.focus(), 200);
             }
         };
 
-        const appendAdmKultum = (hari = '', tanggal = '', penceramah = '', judul = '', idx = 0) => {
+        const appendAdmKultum = (hari = '', tanggal = '', penceramah = '', judul = '', imam = '', idx = 0) => {
             const list = document.getElementById('adm-kultum-list');
             list.querySelector('.empty-note')?.remove();
             const card = document.createElement('div');
@@ -2316,8 +2339,9 @@
                             <input type="date" class="row-kultum-tgl w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold text-slate-700" value="${escapeHTML(isoVal)}">
                         </div>
                     </div>
-                    <input type="text" class="row-kultum-penceramah w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800" value="${escapeHTML(penceramah)}" placeholder="Nama Ustadz / Penceramah Subuh">
+                    <input type="text" class="row-kultum-penceramah w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800" value="${escapeHTML(penceramah)}" placeholder="Nama Penceramah Kultum Subuh">
                     <input type="text" class="row-kultum-judul w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-700" value="${escapeHTML(judul)}" placeholder="Judul / Tema Kultum">
+                    <input type="text" class="row-kultum-imam w-full bg-white border border-teal-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-900" value="${escapeHTML(imam)}" placeholder="Imam (Maghrib, Isya', Tarawih, Subuh)">
                 </div>
                 <div class="flex flex-col justify-between gap-1.5 shrink-0 w-12">
                     <button type="button" class="btn-del h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-xs" title="Hapus baris ini">
@@ -2331,7 +2355,7 @@
             `;
 
             card.querySelector('.btn-del').addEventListener('click', () => {
-                if (confirm('Hapus jadwal kultum ini?')) card.remove();
+                if (confirm('Hapus jadwal kultum & imam ini?')) card.remove();
             });
             card.querySelector('.btn-add-inline').addEventListener('click', () => addNextKultumRow(true));
 
@@ -2438,10 +2462,10 @@
             const kultumListEl = document.getElementById('adm-kultum-list');
             kultumListEl.innerHTML = '';
             const kultums = Array.isArray(data.jadwal_kultum) ? data.jadwal_kultum : [];
-            if (kultums.length === 0) kultumListEl.innerHTML = '<p class="empty-note text-center text-xs text-slate-400 py-3">Belum ada jadwal kultum Subuh. Ketuk <strong>+ Jadwal</strong> untuk memulai.</p>';
+            if (kultums.length === 0) kultumListEl.innerHTML = '<p class="empty-note text-center text-xs text-slate-400 py-3">Belum ada jadwal kultum & imam. Ketuk <strong>+ Jadwal</strong> untuk memulai.</p>';
             else kultums.forEach((i, idx) => {
                 const parsed = parseKultumFields(i);
-                appendAdmKultum(i.hari, i.tanggal, parsed.penceramah, parsed.judul, idx);
+                appendAdmKultum(i.hari, i.tanggal, parsed.penceramah, parsed.judul, parsed.imam, idx);
             });
 
             const agendaListEl = document.getElementById('adm-agenda-list');
@@ -2630,14 +2654,19 @@
             document.querySelectorAll('#adm-kultum-list .adm-kultum-row').forEach((row, idx) => {
                 const hari = row.querySelector('.row-kultum-hari').value.trim();
                 const tanggalRaw = row.querySelector('.row-kultum-tgl').value.trim();
-                const penceramah = row.querySelector('.row-kultum-penceramah').value.trim();
-                const judul = row.querySelector('.row-kultum-judul').value.trim();
-                if (hari || tanggalRaw || penceramah || judul) {
+                const penceramah = cleanPipe(row.querySelector('.row-kultum-penceramah').value);
+                const judul = cleanPipe(row.querySelector('.row-kultum-judul').value);
+                const imam = cleanPipe(row.querySelector('.row-kultum-imam').value);
+                if (hari || tanggalRaw || penceramah || judul || imam) {
+                    const packedPenceramah = (judul || imam)
+                        ? `${penceramah} || ${judul} || ${imam}`
+                        : penceramah;
                     jadwal_kultum.push({
                         hari: formatHariRamadhan(hari, idx),
                         tanggal: tanggalRaw ? formatTanggalIndo(tanggalRaw) : '-',
-                        penceramah_subuh: judul ? `${penceramah} || ${judul}` : penceramah,
-                        judul: judul
+                        penceramah_subuh: packedPenceramah,
+                        judul,
+                        imam
                     });
                 }
             });
@@ -2816,11 +2845,14 @@
                     const hijri = formatHariRamadhan(k.hari, idx);
                     const tgl = formatTanggalIndo(k.tanggal);
                     const parsed = parseKultumFields(k);
-                    if (`${hijri} ${tgl} ${parsed.penceramah} ${parsed.judul}`.toLowerCase().includes(q)) {
+                    if (`${hijri} ${tgl} ${parsed.penceramah} ${parsed.judul} ${parsed.imam}`.toLowerCase().includes(q)) {
+                        const detailParts = [`${hijri} (${tgl})`];
+                        if (parsed.judul) detailParts.push(parsed.judul);
+                        if (parsed.imam) detailParts.push(`Imam: ${parsed.imam}`);
                         hits.push({
-                            badge: 'Kultum',
-                            title: parsed.penceramah || '-',
-                            sub: `${hijri} (${tgl})${parsed.judul ? ' • ' + parsed.judul : ''}`,
+                            badge: 'Kultum & Imam',
+                            title: parsed.penceramah || parsed.imam || '-',
+                            sub: detailParts.join(' • '),
                             action: () => openJadwalTab('kultum')
                         });
                     }
