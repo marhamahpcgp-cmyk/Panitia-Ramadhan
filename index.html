@@ -74,6 +74,28 @@
             40%, 80% { transform: translateX(6px); }
         }
         .shake-error { animation: shakeX 0.32s ease-in-out; }
+
+        /* ANIMASI KEN BURNS (ZOOM HALUS) & KARTU GALERI */
+        @keyframes kenBurnsSlow {
+            0% { transform: scale(1) translate3d(0, 0, 0); }
+            100% { transform: scale(1.11) translate3d(-1.5%, -1%, 0); }
+        }
+        .ken-burns-img {
+            animation: kenBurnsSlow 11s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+        .carousel-slide {
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .carousel-dot {
+            height: 6px;
+            border-radius: 9999px;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ken-burns-img { animation: none; }
+        }
+
         .nav-active {
             color: #059669 !important;
             font-weight: 700;
@@ -87,7 +109,7 @@
 <body class="font-sans text-slate-800 antialiased">
 
     <!-- APP CONTAINER -->
-    <div class="app-shell max-w-xl mx-auto shadow-2xl shadow-emerald-950/10 relative pb-28">
+    <div class="app-shell max-w-xl mx-auto shadow-2xl shadow-emerald-950/10 relative pb-36">
 
         <!-- TOAST NOTIFIKASI -->
         <div id="toast-box" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all">
@@ -287,20 +309,20 @@
                 </div>
             </div>
 
-            <!-- GALERI & INFORMASI -->
+            <!-- GALERI & INFORMASI (AUTO-SLIDE + KEN BURNS + INDIKATOR TITIK) -->
             <div class="px-4 pt-6">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-base font-extrabold text-slate-800">Galeri & Informasi Ramadhan</h3>
                     <button type="button" onclick="navigateTo('galeri')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat semua</button>
                 </div>
 
-                <div id="home-carousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
-                    <button type="button" onclick="navigateTo('gabungan')" class="snap-start shrink-0 w-[86%] sm:w-[78%] h-40 rounded-2xl overflow-hidden relative text-left shadow-md border border-emerald-200 group">
-                        <img src="https://images.unsplash.com/photo-1542810634-71277d95dcbb?q=80&w=900&auto=format&fit=crop" alt="Sholat Idul Fitri" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/95 via-emerald-950/50 to-transparent p-4 flex flex-col justify-between">
-                            <div class="flex items-center justify-between">
-                                <span class="bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Panitia 5 Masjid</span>
-                                <span id="home-ied-cd-mini" class="bg-black/40 backdrop-blur-sm text-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Hisab & Rukyah</span>
+                <div id="home-carousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory scroll-smooth">
+                    <button type="button" onclick="navigateTo('gabungan')" class="carousel-slide snap-start shrink-0 w-[86%] sm:w-[78%] h-40 rounded-2xl overflow-hidden relative text-left shadow-md border border-emerald-200 bg-emerald-950 group">
+                        <img src="https://images.unsplash.com/photo-1564769625905-50e93615e769?q=80&w=900&auto=format&fit=crop" alt="Sholat Idul Fitri" class="ken-burns-img w-full h-full object-cover" onerror="this.style.display='none'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/95 via-emerald-950/55 to-emerald-900/20 p-4 flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase shadow-sm">Panitia 5 Masjid</span>
+                                <span id="home-ied-cd-mini" class="bg-black/45 backdrop-blur-sm text-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Hisab & Rukyah</span>
                             </div>
                             <div>
                                 <p class="text-white font-extrabold text-sm leading-snug">Sholat Idul Fitri 1448 H (KHGT & Kemenag)</p>
@@ -313,15 +335,18 @@
                     </button>
                     <div id="home-gallery-preview" class="contents"></div>
                 </div>
+
+                <!-- Indikator Titik Carousel -->
+                <div id="home-carousel-dots" class="flex items-center justify-center gap-1.5 mt-2" aria-label="Indikator Galeri"></div>
             </div>
 
-            <footer class="px-4 pt-6 pb-2 text-center space-y-2">
+            <footer class="px-4 pt-6 pb-6 text-center space-y-2.5">
                 <div class="inline-flex items-center gap-3 text-[11px] text-slate-500">
-                    <button type="button" onclick="sharePortal()" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-emerald-400 text-emerald-700 font-bold px-3 py-1.5 rounded-full shadow-sm">
+                    <button type="button" onclick="sharePortal()" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-emerald-400 text-emerald-700 font-bold px-3.5 py-2 rounded-full shadow-sm">
                         <i class="fa-brands fa-whatsapp text-sm text-emerald-600"></i>
                         <span>Bagikan ke WA</span>
                     </button>
-                    <a href="https://github.com/fatchurohman/ramadhan1447h-almarhamah" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 font-semibold px-3 py-1.5 rounded-full shadow-sm">
+                    <a href="https://github.com/fatchurohman/ramadhan1447h-almarhamah" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 font-semibold px-3.5 py-2 rounded-full shadow-sm">
                         <i class="fa-brands fa-github"></i>
                         <span>GitHub</span>
                     </a>
@@ -1395,9 +1420,121 @@
         let pendingLockRole = null;
         let toastTimer = null;
 
+        // State Carousel Auto-Slide
+        let carouselTimer = null;
+        let carouselResumeTimer = null;
+        let carouselPaused = false;
+        let carouselBound = false;
+        let activeSlideIdx = 0;
+
         const unlockedPins = {
             almarhamah: null,
             gabungan: null
+        };
+
+        // --- AUTO-SLIDE & INDIKATOR TITIK CAROUSEL GALERI ---
+        const getCarouselSlides = () => Array.from(document.querySelectorAll('#home-carousel .carousel-slide'));
+
+        const updateCarouselDotsUI = (activeIdx) => {
+            activeSlideIdx = activeIdx;
+            document.querySelectorAll('#home-carousel-dots .carousel-dot').forEach((dot, idx) => {
+                const isActive = idx === activeIdx;
+                dot.style.width = isActive ? '20px' : '6px';
+                dot.className = `carousel-dot cursor-pointer ${isActive ? 'bg-emerald-600' : 'bg-slate-300 hover:bg-emerald-400'}`;
+            });
+        };
+
+        const scrollToCarouselSlide = (idx) => {
+            const track = document.getElementById('home-carousel');
+            const slides = getCarouselSlides();
+            if (!track || slides.length === 0) return;
+
+            const safeIdx = ((idx % slides.length) + slides.length) % slides.length;
+            const target = slides[safeIdx];
+            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+            const targetLeft = safeIdx === 0
+                ? 0
+                : Math.min(Math.max(0, target.offsetLeft - track.offsetLeft), maxScroll);
+
+            track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+            updateCarouselDotsUI(safeIdx);
+        };
+
+        const syncDotFromScroll = () => {
+            const track = document.getElementById('home-carousel');
+            const slides = getCarouselSlides();
+            if (!track || slides.length === 0) return;
+
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (maxScroll > 10 && track.scrollLeft >= maxScroll - 8) {
+                updateCarouselDotsUI(slides.length - 1);
+                return;
+            }
+
+            let closestIdx = 0;
+            let minDist = Infinity;
+            slides.forEach((slide, idx) => {
+                const slideStart = slide.offsetLeft - track.offsetLeft;
+                const dist = Math.abs(track.scrollLeft - slideStart);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestIdx = idx;
+                }
+            });
+            updateCarouselDotsUI(closestIdx);
+        };
+
+        const pauseCarouselTemporarily = (delayMs = 5000) => {
+            carouselPaused = true;
+            clearTimeout(carouselResumeTimer);
+            carouselResumeTimer = setTimeout(() => {
+                carouselPaused = false;
+            }, delayMs);
+        };
+
+        const initHomeCarousel = () => {
+            const track = document.getElementById('home-carousel');
+            const dotsWrap = document.getElementById('home-carousel-dots');
+            const slides = getCarouselSlides();
+            if (!track || !dotsWrap) return;
+
+            dotsWrap.innerHTML = '';
+            slides.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', `Kartu ${idx + 1}`);
+                dot.className = 'carousel-dot cursor-pointer bg-slate-300';
+                dot.addEventListener('click', () => {
+                    pauseCarouselTemporarily(6000);
+                    scrollToCarouselSlide(idx);
+                });
+                dotsWrap.appendChild(dot);
+            });
+            updateCarouselDotsUI(Math.min(activeSlideIdx, Math.max(0, slides.length - 1)));
+
+            if (!carouselBound) {
+                carouselBound = true;
+                let scrollRaf = null;
+                track.addEventListener('scroll', () => {
+                    if (scrollRaf) cancelAnimationFrame(scrollRaf);
+                    scrollRaf = requestAnimationFrame(syncDotFromScroll);
+                }, { passive: true });
+
+                track.addEventListener('touchstart', () => { carouselPaused = true; clearTimeout(carouselResumeTimer); }, { passive: true });
+                track.addEventListener('touchend', () => pauseCarouselTemporarily(5000), { passive: true });
+                track.addEventListener('mouseenter', () => { carouselPaused = true; clearTimeout(carouselResumeTimer); });
+                track.addEventListener('mouseleave', () => pauseCarouselTemporarily(3500));
+            }
+
+            clearInterval(carouselTimer);
+            if (slides.length > 1) {
+                carouselTimer = setInterval(() => {
+                    const berandaVisible = !document.getElementById('view-beranda')?.classList.contains('hidden');
+                    const lightboxClosed = document.getElementById('lightbox-modal')?.classList.contains('hidden');
+                    if (!berandaVisible || !lightboxClosed || carouselPaused) return;
+                    scrollToCarouselSlide(activeSlideIdx + 1);
+                }, 4500);
+            }
         };
 
         // --- HELPER TANGGAL KALENDER & HIJRIYAH ---
@@ -1415,11 +1552,9 @@
             const str = String(val ?? '').trim();
             if (!str || str === '-') return '';
 
-            // 1. Format YYYY-MM-DD
             const mIso = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
             if (mIso) return str;
 
-            // 2. Format "8 Feb 2027" / "08 Februari 2027"
             const mIndo = str.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
             if (mIndo) {
                 const mo = MONTH_MAP[mIndo[2].toLowerCase()];
@@ -1430,7 +1565,6 @@
                 }
             }
 
-            // 3. Format DD/MM/YYYY atau DD-MM-YYYY
             const mDmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
             if (mDmy) {
                 const dd = String(Number(mDmy[1])).padStart(2, '0');
@@ -1438,7 +1572,6 @@
                 return `${mDmy[3]}-${mm}-${dd}`;
             }
 
-            // 4. Format Date mentah / GMT / ISO timestamp dari Google Sheets
             const isRawDate =
                 /GMT|UTC/i.test(str) ||
                 /^\d{4}-\d{2}-\d{2}T/.test(str) ||
@@ -1499,7 +1632,7 @@
             return m ? Number(m[1]) : fallbackNum;
         };
 
-        // --- PARSER PENCERAMAH & JUDUL KULTUM (KOMPATIBEL 3 & 4 KOLOM SHEETS) ---
+        // --- PARSER PENCERAMAH & JUDUL KULTUM ---
         const parseKultumFields = (item) => {
             const rawP = String(item?.penceramah_subuh || item?.subuh || item?.penceramah || '').trim();
             const rawJ = String(item?.judul || item?.judul_kultum || item?.tema || '').trim();
@@ -1919,7 +2052,7 @@
             setElText('zis-fidyah', formatRp(fidyah));
             setElText('zis-infak-umum', formatRp(infakUmum));
 
-            // 2. Kultum Subuh (4 Kolom: Hijriyah, Tanggal, Penceramah, Judul Kultum)
+            // 2. Kultum Subuh
             const kultum = Array.isArray(data.jadwal_kultum || data.kultum) ? (data.jadwal_kultum || data.kultum) : [];
             setElText('kultum-count', `${kultum.length} jadwal`);
             const kultumTbody = document.getElementById('kultum-tbody');
@@ -1998,7 +2131,7 @@
             setElText('total-gabungan-harian', formatRp(totGabHarian));
             setElText('home-sum-infak', formatRp(totGabHarian));
 
-            // 5. Galeri Foto
+            // 5. Galeri Foto + Carousel Ken Burns
             const rawGaleri = (Array.isArray(data.galeri) && data.galeri.length > 0) ? data.galeri : FALLBACK_GALERI;
             const validGaleri = rawGaleri.map((g) => {
                 const isObj = g && typeof g === 'object';
@@ -2017,14 +2150,17 @@
                 </button>
             `).join('');
 
-            document.getElementById('home-gallery-preview').innerHTML = validGaleri.slice(0, 4).map((g) => `
-                <button type="button" onclick="openLightbox('${escapeHTML(g.url)}', '${escapeHTML(g.caption)}')" class="snap-start shrink-0 w-44 h-40 rounded-2xl overflow-hidden relative text-left shadow-sm border border-slate-200 group">
-                    <img src="${escapeHTML(g.url)}" loading="lazy" alt="${escapeHTML(g.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent p-3 flex items-end">
-                        <span class="text-white text-[11px] font-bold line-clamp-2 leading-snug">${escapeHTML(g.caption)}</span>
+            document.getElementById('home-gallery-preview').innerHTML = validGaleri.slice(0, 5).map((g, idx) => `
+                <button type="button" onclick="openLightbox('${escapeHTML(g.url)}', '${escapeHTML(g.caption)}')" class="carousel-slide snap-start shrink-0 w-52 sm:w-56 h-40 rounded-2xl overflow-hidden relative text-left shadow-sm border border-slate-200 bg-slate-900 group">
+                    <img src="${escapeHTML(g.url)}" loading="lazy" alt="${escapeHTML(g.caption)}" class="ken-burns-img w-full h-full object-cover" style="animation-delay: -${idx * 2}s">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent p-3 flex flex-col justify-between">
+                        <span class="self-start bg-white/20 backdrop-blur-sm text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Dokumentasi</span>
+                        <span class="text-white text-xs font-bold line-clamp-2 leading-snug">${escapeHTML(g.caption)}</span>
                     </div>
                 </button>
             `).join('');
+
+            initHomeCarousel();
 
             // 6. Gabungan 5 Masjid
             const gab = data.gabungan_5_masjid || {};
@@ -2134,7 +2270,6 @@
             bindNumberFormatters(card);
         };
 
-        // Helper tambah baris kultum baru otomatis urut hari + tanggal Masehi
         const addNextKultumRow = (scrollAndFocus = true) => {
             const rows = document.querySelectorAll('#adm-kultum-list .adm-kultum-row');
             let nextDayNum = rows.length + 1;
@@ -2779,6 +2914,7 @@
                 } catch (fbErr) {
                     console.error('Fallback gagal:', fbErr);
                     setElText('home-last-update', 'Belum ada data');
+                    initHomeCarousel();
                     if (showNotice) showToast('Gagal memuat data dari server.', true);
                 }
             } finally {
@@ -2793,6 +2929,7 @@
             setInterval(updateCountdownsNow, 1000);
             initGlobalSearch();
             updateGateBadges();
+            initHomeCarousel();
 
             // Event Kunci PIN di awal
             document.getElementById('btn-verify-pin').addEventListener('click', verifyLockPin);
