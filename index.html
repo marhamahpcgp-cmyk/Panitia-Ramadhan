@@ -1436,4 +1436,1742 @@
     </div>
 
 <!-- === AKHIR BAGIAN 2 (PASTE BAGIAN 3 TEPAT DI BAWAH BARIS INI) === -->
+        <!-- ========================================================= -->
+    <!-- JAVASCRIPT TERPADU (4 PIN ADMIN + INFAK QRIS + GALERI)    -->
+    <!-- ========================================================= -->
+    <script>
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbxezH0aqwgUkC0i_CQnAO9Q8DFfp92k02bYE69ln8VROaAWmkDqWA9UKoJQPb_QvYYkiQ/exec';
+
+        // PIN SERVER (Harus sama dengan konstanta PIN di Google Apps Script)
+        const SERVER_PINS = {
+            almarhamah: '2027',
+            gabungan: '1448'
+        };
+
+        // KONFIGURASI 4 PERAN ADMIN & PIN MASING-MASING
+        const ADMIN_ROLES = {
+            zis: {
+                pin: 'zis1',
+                serverPin: SERVER_PINS.almarhamah,
+                inputMode: 'text',
+                name: 'Admin ZIS Al-Marhamah',
+                roleLabel: 'Verifikasi Amil Zakat',
+                desc: 'Masukkan PIN khusus Admin ZIS Al-Marhamah untuk membuka formulir Zakat, Fidyah & Infak Umum.',
+                icon: 'fa-solid fa-hand-holding-heart text-amber-200',
+                stripClass: 'strip-gradient',
+                borderClass: 'border-emerald-200',
+                badgeBg: 'bg-emerald-600'
+            },
+            infak: {
+                pin: '2074',
+                serverPin: SERVER_PINS.almarhamah,
+                inputMode: 'numeric',
+                name: 'Admin Infak Harian',
+                roleLabel: 'Verifikasi Kotak Amal & QRIS',
+                desc: 'Masukkan PIN khusus Admin Infak Harian untuk mengisi Infak Tarawih, Subuh & QRIS.',
+                icon: 'fa-solid fa-coins text-amber-100',
+                stripClass: 'strip-infak',
+                borderClass: 'border-amber-200',
+                badgeBg: 'bg-amber-600'
+            },
+            umum: {
+                pin: '0101',
+                serverPin: SERVER_PINS.almarhamah,
+                inputMode: 'numeric',
+                name: 'Admin Kultum, Agenda & Galeri',
+                roleLabel: 'Verifikasi Jadwal & Dokumentasi',
+                desc: 'Masukkan PIN khusus Admin Kultum & Agenda untuk mengelola Jadwal Kultum, Imam, Agenda & Galeri.',
+                icon: 'fa-solid fa-calendar-days text-amber-200',
+                stripClass: 'strip-umum',
+                borderClass: 'border-teal-200',
+                badgeBg: 'bg-teal-600'
+            },
+            gabungan: {
+                pin: '1448',
+                serverPin: SERVER_PINS.gabungan,
+                inputMode: 'numeric',
+                name: 'Admin Gabungan 5 Masjid',
+                roleLabel: 'Verifikasi Takmir Wilayah',
+                desc: 'Masukkan PIN khusus Takmir Gabungan 5 Masjid untuk entri Rekap ZIS 5 Masjid & Sholat Idul Fitri.',
+                icon: 'fa-solid fa-users-rays text-amber-200',
+                stripClass: 'strip-gabungan',
+                borderClass: 'border-blue-200',
+                badgeBg: 'bg-blue-600'
+            }
+        };
+
+        // 1 Ramadhan 1448 H = Senin, 8 Februari 2027
+        const RAMADHAN_START_ISO = '2027-02-08';
+
+        const MASTER_5_MASJID = [
+            { nama: 'Masjid Al-Marhamah', wilayah: 'Perum Candi Gebang' },
+            { nama: 'Masjid Al-Muttaqin', wilayah: 'Jetis' },
+            { nama: 'Masjid Al-Hidayah', wilayah: 'Krajan' },
+            { nama: 'Masjid Baitul Makmur', wilayah: 'Dusun Gebang' },
+            { nama: 'Masjid Nurul Jariyah', wilayah: 'Perum Jambusari' }
+        ];
+
+        const FALLBACK_GALERI = [
+            { url: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?q=80&w=800&auto=format&fit=crop', caption: 'Sholat Tarawih Berjamaah' },
+            { url: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?q=80&w=800&auto=format&fit=crop', caption: 'Berbagi Takjil Ramadhan' },
+            { url: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?q=80&w=800&auto=format&fit=crop', caption: 'Tadarus Al-Quran Jamaah' },
+            { url: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?q=80&w=800&auto=format&fit=crop', caption: 'Penerimaan & Penyaluran ZIS' }
+        ];
+
+        const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const MONTH_MAP = {
+            jan: 0, januari: 0, january: 0,
+            feb: 1, februari: 1, february: 1,
+            mar: 2, maret: 2, march: 2,
+            apr: 3, april: 3,
+            mei: 4, may: 4,
+            jun: 5, juni: 5, june: 5,
+            jul: 6, juli: 6, july: 6,
+            agu: 7, agt: 7, agustus: 7, aug: 7, august: 7,
+            sep: 8, sept: 8, september: 8,
+            okt: 9, oktober: 9, oct: 9, october: 9,
+            nov: 10, november: 10,
+            des: 11, desember: 11, dec: 11, december: 11
+        };
+
+        let appData = {};
+        let isDataLoaded = false;
+        let activeIedCdMode = 'khgt';
+        let pendingLockRole = null;
+        let toastTimer = null;
+
+        // State Carousel Auto-Slide
+        let carouselTimer = null;
+        let carouselResumeTimer = null;
+        let carouselPaused = false;
+        let carouselBound = false;
+        let activeSlideIdx = 0;
+
+        // Status kunci per peran admin
+        const unlockedPins = {
+            zis: null,
+            infak: null,
+            umum: null,
+            gabungan: null
+        };
+
+        // --- AUTO-SLIDE & INDIKATOR TITIK CAROUSEL GALERI ---
+        const getCarouselSlides = () => Array.from(document.querySelectorAll('#home-carousel .carousel-slide'));
+
+        const updateCarouselDotsUI = (activeIdx) => {
+            activeSlideIdx = activeIdx;
+            document.querySelectorAll('#home-carousel-dots .carousel-dot').forEach((dot, idx) => {
+                const isActive = idx === activeIdx;
+                dot.style.width = isActive ? '20px' : '6px';
+                dot.className = `carousel-dot cursor-pointer ${isActive ? 'bg-emerald-600' : 'bg-slate-300 hover:bg-emerald-400'}`;
+            });
+        };
+
+        const scrollToCarouselSlide = (idx) => {
+            const track = document.getElementById('home-carousel');
+            const slides = getCarouselSlides();
+            if (!track || slides.length === 0) return;
+
+            const safeIdx = ((idx % slides.length) + slides.length) % slides.length;
+            const target = slides[safeIdx];
+            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+            const targetLeft = safeIdx === 0
+                ? 0
+                : Math.min(Math.max(0, target.offsetLeft - track.offsetLeft), maxScroll);
+
+            track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+            updateCarouselDotsUI(safeIdx);
+        };
+
+        const syncDotFromScroll = () => {
+            const track = document.getElementById('home-carousel');
+            const slides = getCarouselSlides();
+            if (!track || slides.length === 0) return;
+
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (maxScroll > 10 && track.scrollLeft >= maxScroll - 8) {
+                updateCarouselDotsUI(slides.length - 1);
+                return;
+            }
+
+            let closestIdx = 0;
+            let minDist = Infinity;
+            slides.forEach((slide, idx) => {
+                const slideStart = slide.offsetLeft - track.offsetLeft;
+                const dist = Math.abs(track.scrollLeft - slideStart);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestIdx = idx;
+                }
+            });
+            updateCarouselDotsUI(closestIdx);
+        };
+
+        const pauseCarouselTemporarily = (delayMs = 5000) => {
+            carouselPaused = true;
+            clearTimeout(carouselResumeTimer);
+            carouselResumeTimer = setTimeout(() => {
+                carouselPaused = false;
+            }, delayMs);
+        };
+
+        const initHomeCarousel = () => {
+            const track = document.getElementById('home-carousel');
+            const dotsWrap = document.getElementById('home-carousel-dots');
+            const slides = getCarouselSlides();
+            if (!track || !dotsWrap) return;
+
+            dotsWrap.innerHTML = '';
+            slides.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', `Kartu ${idx + 1}`);
+                dot.className = 'carousel-dot cursor-pointer bg-slate-300';
+                dot.addEventListener('click', () => {
+                    pauseCarouselTemporarily(6000);
+                    scrollToCarouselSlide(idx);
+                });
+                dotsWrap.appendChild(dot);
+            });
+            updateCarouselDotsUI(Math.min(activeSlideIdx, Math.max(0, slides.length - 1)));
+
+            if (!carouselBound) {
+                carouselBound = true;
+                let scrollRaf = null;
+                track.addEventListener('scroll', () => {
+                    if (scrollRaf) cancelAnimationFrame(scrollRaf);
+                    scrollRaf = requestAnimationFrame(syncDotFromScroll);
+                }, { passive: true });
+
+                track.addEventListener('touchstart', () => { carouselPaused = true; clearTimeout(carouselResumeTimer); }, { passive: true });
+                track.addEventListener('touchend', () => pauseCarouselTemporarily(5000), { passive: true });
+                track.addEventListener('mouseenter', () => { carouselPaused = true; clearTimeout(carouselResumeTimer); });
+                track.addEventListener('mouseleave', () => pauseCarouselTemporarily(3500));
+            }
+
+            clearInterval(carouselTimer);
+            if (slides.length > 1) {
+                carouselTimer = setInterval(() => {
+                    const berandaVisible = !document.getElementById('view-beranda')?.classList.contains('hidden');
+                    const lightboxClosed = document.getElementById('lightbox-modal')?.classList.contains('hidden');
+                    if (!berandaVisible || !lightboxClosed || carouselPaused) return;
+                    scrollToCarouselSlide(activeSlideIdx + 1);
+                }, 4500);
+            }
+        };
+
+        // --- HELPER TANGGAL KALENDER & HIJRIYAH ---
+        const addDaysISO = (isoStr, days = 1) => {
+            const m = String(isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!m) return '';
+            const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        };
+
+        const toISODateValue = (val) => {
+            const str = String(val ?? '').trim();
+            if (!str || str === '-') return '';
+
+            const mIso = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (mIso) return str;
+
+            const mIndo = str.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+            if (mIndo) {
+                const mo = MONTH_MAP[mIndo[2].toLowerCase()];
+                if (mo !== undefined) {
+                    const dd = String(Number(mIndo[1])).padStart(2, '0');
+                    const mm = String(mo + 1).padStart(2, '0');
+                    return `${mIndo[3]}-${mm}-${dd}`;
+                }
+            }
+
+            const mDmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+            if (mDmy) {
+                const dd = String(Number(mDmy[1])).padStart(2, '0');
+                const mm = String(Number(mDmy[2])).padStart(2, '0');
+                return `${mDmy[3]}-${mm}-${dd}`;
+            }
+
+            const isRawDate =
+                /GMT|UTC/i.test(str) ||
+                /^\d{4}-\d{2}-\d{2}T/.test(str) ||
+                /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+[A-Za-z]{3}\s+\d{1,2}\s+\d{4}/i.test(str);
+
+            if (isRawDate) {
+                const d = new Date(str);
+                if (!Number.isNaN(d.getTime())) {
+                    const yyyy = d.getFullYear();
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    return `${yyyy}-${mm}-${dd}`;
+                }
+            }
+
+            return '';
+        };
+
+        const formatTanggalIndo = (val) => {
+            const str = String(val ?? '').trim();
+            if (!str || str === '-') return '-';
+
+            const iso = toISODateValue(str);
+            if (iso) {
+                const [y, m, d] = iso.split('-').map(Number);
+                return `${d} ${BULAN_ID[m - 1]} ${y}`;
+            }
+            return str;
+        };
+
+        const formatLastUpdate = (val) => {
+            const str = String(val ?? '').trim();
+            if (!str) return 'Belum ada pembaruan';
+            if (/GMT|UTC/i.test(str) || /^\d{4}-\d{2}-\d{2}T/.test(str)) {
+                return formatTanggalIndo(str);
+            }
+            return str;
+        };
+
+        const formatHariRamadhan = (raw, fallbackIndex = 0) => {
+            const str = String(raw ?? '').trim();
+            if (!str) return `${fallbackIndex + 1} Ramadhan`;
+
+            const m1 = str.match(/^ramadh?an\s*(?:ke[-\s]*)?(\d+)$/i);
+            if (m1) return `${Number(m1[1])} Ramadhan`;
+
+            const m2 = str.match(/^(?:ke[-\s]*)?(\d+)$/i);
+            if (m2) return `${Number(m2[1])} Ramadhan`;
+
+            const m3 = str.match(/^(\d+)\s*ramadh?an(?:\s*1448\s*h?)?$/i);
+            if (m3) return `${Number(m3[1])} Ramadhan`;
+
+            return str;
+        };
+
+        const extractRamadhanDayNumber = (raw, fallbackNum = 1) => {
+            const m = String(raw ?? '').match(/(\d+)/);
+            return m ? Number(m[1]) : fallbackNum;
+        };
+
+        // --- PARSER PENCERAMAH, JUDUL KULTUM & IMAM ---
+        const parseKultumFields = (item) => {
+            const rawP = String(item?.penceramah_subuh || item?.subuh || item?.penceramah || '').trim();
+            const rawJ = String(item?.judul || item?.judul_kultum || item?.tema || '').trim();
+            const rawI = String(item?.imam || item?.imam_sholat || '').trim();
+            if (rawP.includes('||')) {
+                const parts = rawP.split('||').map((s) => s.trim());
+                return {
+                    penceramah: parts[0] || '',
+                    judul: rawJ || parts[1] || '',
+                    imam: rawI || parts[2] || ''
+                };
+            }
+            return {
+                penceramah: rawP,
+                judul: rawJ,
+                imam: rawI
+            };
+        };
+
+        // --- PARSER INFAK HARIAN + QRIS (KOMPATIBEL TANPA UBAH CODE.GS) ---
+        const parseInfakFields = (item, idx = 0) => {
+            let rawHari = String(item?.hari ?? '').trim();
+            let qris = toSafeNumber(item?.qris);
+            if (rawHari.includes('||')) {
+                const parts = rawHari.split('||').map((s) => s.trim());
+                rawHari = parts[0] || '';
+                if (!qris && parts[1]) {
+                    qris = parseRibuan(parts[1]);
+                }
+            }
+            return {
+                hari: formatHariRamadhan(rawHari, idx),
+                tanggal: formatTanggalIndo(item?.tanggal),
+                tanggalRaw: item?.tanggal,
+                tarawih: toSafeNumber(item?.tarawih),
+                subuh: toSafeNumber(item?.subuh),
+                qris
+            };
+        };
+
+        const cleanPipe = (s) => String(s ?? '').replace(/\|\|/g, '|').trim();
+
+        // --- FORMATTER ANGKA & RIBUAN ---
+        const formatRp = (num) => {
+            const safeNum = Number(num);
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(Number.isFinite(safeNum) ? safeNum : 0);
+        };
+
+        const formatRibuan = (val) => {
+            const digits = String(val ?? '').replace(/\D/g, '');
+            if (!digits) return '';
+            const cleaned = digits.length > 1 ? (digits.replace(/^0+/, '') || '0') : digits;
+            return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        };
+
+        const parseRibuan = (val) => {
+            const digits = String(val ?? '').replace(/\D/g, '');
+            if (!digits) return 0;
+            const n = Number(digits);
+            return Number.isFinite(n) && n >= 0 ? n : 0;
+        };
+
+        const formatDesimalInput = (val) => {
+            let s = String(val ?? '').replace(/[^0-9.,]/g, '').replace(/,/g, '.');
+            const parts = s.split('.');
+            if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+            if (s.length > 1 && s.startsWith('0') && !s.startsWith('0.')) {
+                s = s.replace(/^0+/, '') || '0';
+            }
+            return s;
+        };
+
+        const parseDesimal = (val) => {
+            const cleaned = String(val ?? '').replace(/,/g, '.').replace(/[^0-9.]/g, '');
+            const n = Number(cleaned);
+            return Number.isFinite(n) && n >= 0 ? n : 0;
+        };
+
+        const toSafeNumber = (val) => {
+            const n = Number(val);
+            return Number.isFinite(n) && n >= 0 ? n : 0;
+        };
+
+        const escapeHTML = (str) => String(str ?? '').replace(/[&<>"']/g, (t) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[t] || t));
+
+        const setElText = (id, text) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        };
+
+        // --- PARSER 2 VERSI SHOLAT IDUL FITRI (KHGT & KEMENAG) ---
+        const parseIedDual = (raw, fallbackKhgt = '-', fallbackKemenag = '-') => {
+            const str = String(raw ?? '').trim();
+            if (!str) return { khgt: fallbackKhgt, kemenag: fallbackKemenag };
+            if (str.includes('|')) {
+                const [p1, p2] = str.split('|').map((s) => s.trim());
+                const khgt = p1.replace(/^(KHGT|Hisab)\s*:\s*/i, '').trim() || fallbackKhgt;
+                const kemenag = (p2 || '').replace(/^(Kemenag|Rukyah)\s*:\s*/i, '').trim() || fallbackKemenag;
+                return { khgt, kemenag };
+            }
+            return { khgt: formatTanggalIndo(str), kemenag: fallbackKemenag };
+        };
+
+        const packIedDual = (khgt, kemenag) => {
+            const k1 = String(khgt ?? '').trim() || '-';
+            const k2 = String(kemenag ?? '').trim() || '-';
+            return `KHGT: ${k1} | Kemenag: ${k2}`;
+        };
+
+        const bindNumberFormatters = (root = document) => {
+            root.querySelectorAll('input[data-format="rupiah"]').forEach((inp) => {
+                if (inp.dataset.bound) return;
+                inp.dataset.bound = '1';
+                inp.addEventListener('focus', () => {
+                    if (inp.value.trim() === '0') inp.value = '';
+                });
+                inp.addEventListener('input', () => {
+                    inp.value = formatRibuan(inp.value);
+                });
+            });
+
+            root.querySelectorAll('input[data-format="decimal"]').forEach((inp) => {
+                if (inp.dataset.bound) return;
+                inp.dataset.bound = '1';
+                inp.addEventListener('focus', () => {
+                    if (inp.value.trim() === '0') inp.value = '';
+                });
+                inp.addEventListener('input', () => {
+                    inp.value = formatDesimalInput(inp.value);
+                });
+            });
+        };
+
+        const showToast = (msg, isError = false) => {
+            const box = document.getElementById('toast-box');
+            const txt = document.getElementById('toast-msg');
+            const icon = document.getElementById('toast-icon');
+            box.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all ${
+                isError
+                    ? 'bg-rose-50 border-rose-300 text-rose-800'
+                    : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+            }`;
+            icon.className = isError ? 'fa-solid fa-circle-exclamation text-base text-rose-600 shrink-0' : 'fa-solid fa-circle-check text-base text-emerald-600 shrink-0';
+            txt.textContent = msg;
+            box.classList.remove('hidden');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 5000);
+        };
+
+        window.togglePinVisibility = (inputId, btn) => {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const isPwd = inp.type === 'password';
+            inp.type = isPwd ? 'text' : 'password';
+            btn.innerHTML = isPwd ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+        };
+
+        // --- NAVIGASI SPA ---
+        const VIEWS = ['beranda', 'jadwal', 'zis', 'infak', 'galeri', 'gabungan', 'admin'];
+
+        window.navigateTo = (viewName) => {
+            if (!VIEWS.includes(viewName)) viewName = 'beranda';
+            VIEWS.forEach((v) => {
+                document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== viewName);
+            });
+
+            document.querySelectorAll('.nav-btn').forEach((btn) => {
+                btn.classList.toggle('nav-active', btn.dataset.nav === viewName);
+            });
+
+            const zisLabel = document.getElementById('nav-zis-label');
+            if (zisLabel) {
+                zisLabel.className = viewName === 'zis'
+                    ? 'text-[10px] font-extrabold text-emerald-700 mt-1'
+                    : 'text-[10px] font-bold text-slate-500 mt-1';
+            }
+
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        };
+
+        window.openJadwalTab = (sub) => {
+            navigateTo('jadwal');
+            const isKultum = sub !== 'agenda';
+            document.getElementById('subpanel-kultum').classList.toggle('hidden', !isKultum);
+            document.getElementById('subpanel-agenda').classList.toggle('hidden', isKultum);
+
+            document.getElementById('subtab-btn-kultum').className = isKultum
+                ? 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-emerald-700 shadow-sm'
+                : 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600';
+            document.getElementById('subtab-btn-agenda').className = !isKultum
+                ? 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-emerald-700 shadow-sm'
+                : 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600';
+        };
+
+        // --- SISTEM KUNCI 4 PERAN ADMIN DI AWAL ---
+        const ROLE_KEYS = ['zis', 'infak', 'umum', 'gabungan'];
+
+        const updateGateBadges = () => {
+            ROLE_KEYS.forEach((role) => {
+                const badge = document.getElementById(`gate-status-${role}`);
+                if (!badge) return;
+                const isOpen = Boolean(unlockedPins[role]);
+                badge.className = isOpen
+                    ? `text-[10px] font-bold ${ADMIN_ROLES[role].badgeBg} text-white px-2 py-0.5 rounded-full`
+                    : 'text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full';
+                badge.innerHTML = isOpen
+                    ? '<i class="fa-solid fa-lock-open mr-1"></i>Terbuka'
+                    : '<i class="fa-solid fa-lock mr-1"></i>Terkunci';
+            });
+        };
+
+        const showPinLockScreen = (role) => {
+            const cfg = ADMIN_ROLES[role];
+            if (!cfg) return;
+            pendingLockRole = role;
+
+            document.getElementById('admin-gate').classList.add('hidden');
+            ROLE_KEYS.forEach((r) => {
+                document.getElementById(`admin-panel-${r}`)?.classList.add('hidden');
+            });
+            document.getElementById('admin-pin-lock').classList.remove('hidden');
+
+            const card = document.getElementById('pin-lock-card');
+            const header = document.getElementById('pin-lock-header');
+            const btn = document.getElementById('btn-verify-pin');
+            const inp = document.getElementById('pin-lock-input');
+            const errBox = document.getElementById('pin-lock-error');
+
+            card.className = `bg-white rounded-3xl border-2 ${cfg.borderClass} shadow-lg overflow-hidden`;
+            header.className = `${cfg.stripClass} p-5 text-white text-center space-y-2`;
+            btn.className = `w-full py-3.5 rounded-2xl ${cfg.stripClass} text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition-transform`;
+
+            document.getElementById('pin-lock-icon').className = cfg.icon;
+            setElText('pin-lock-role-label', cfg.roleLabel);
+            setElText('pin-lock-title', `PIN ${cfg.name}`);
+            setElText('pin-lock-desc', cfg.desc);
+
+            inp.value = '';
+            inp.type = 'password';
+            inp.setAttribute('inputmode', cfg.inputMode);
+            inp.placeholder = role === 'zis' ? 'Ketik PIN huruf & angka...' : 'Masukkan 4 digit PIN...';
+            document.getElementById('btn-toggle-lock-pin').innerHTML = '<i class="fa-solid fa-eye"></i>';
+            errBox.classList.add('hidden');
+
+            setTimeout(() => inp.focus(), 80);
+        };
+
+        const verifyLockPin = () => {
+            if (!pendingLockRole || !ADMIN_ROLES[pendingLockRole]) return;
+            const inp = document.getElementById('pin-lock-input');
+            const errBox = document.getElementById('pin-lock-error');
+            const errTxt = document.getElementById('pin-lock-error-text');
+            const rawPin = inp.value.trim();
+            const normPin = rawPin.toLowerCase();
+
+            const showErr = (msg) => {
+                errTxt.textContent = msg;
+                errBox.classList.remove('hidden');
+                errBox.classList.remove('shake-error');
+                void errBox.offsetWidth;
+                errBox.classList.add('shake-error');
+                inp.focus();
+                inp.select();
+            };
+
+            if (!rawPin) {
+                showErr('PIN belum diisi. Silakan masukkan PIN terlebih dahulu.');
+                return;
+            }
+
+            const targetCfg = ADMIN_ROLES[pendingLockRole];
+            if (normPin === targetCfg.pin.toLowerCase()) {
+                unlockedPins[pendingLockRole] = targetCfg.serverPin;
+                updateGateBadges();
+                errBox.classList.add('hidden');
+                showToast(`PIN benar! Panel ${targetCfg.name} terbuka.`);
+                openAdminTab(pendingLockRole);
+                return;
+            }
+
+            // Cek jika admin salah pilih gerbang peran
+            const matchedOther = ROLE_KEYS.find((r) => r !== pendingLockRole && ADMIN_ROLES[r].pin.toLowerCase() === normPin);
+            if (matchedOther) {
+                showErr(`PIN salah untuk panel ini! PIN tersebut milik ${ADMIN_ROLES[matchedOther].name}. Silakan klik Kembali untuk memilih panel yang tepat.`);
+                return;
+            }
+
+            showErr('PIN salah! Akses ditolak, kolom pengisian tidak ditampilkan.');
+        };
+
+        window.lockAdminRole = (role) => {
+            if (role in unlockedPins) unlockedPins[role] = null;
+            updateGateBadges();
+            showToast('Panel admin berhasil dikunci kembali.');
+            openAdminTab('gate');
+        };
+
+        window.openAdminTab = (mode = 'gate') => {
+            navigateTo('admin');
+            updateGateBadges();
+
+            if (ROLE_KEYS.includes(mode)) {
+                if (!unlockedPins[mode]) {
+                    showPinLockScreen(mode);
+                    return;
+                }
+            }
+
+            document.getElementById('admin-pin-lock').classList.add('hidden');
+            document.getElementById('admin-gate').classList.toggle('hidden', mode !== 'gate');
+            ROLE_KEYS.forEach((r) => {
+                document.getElementById(`admin-panel-${r}`)?.classList.toggle('hidden', mode !== r);
+            });
+        };
+
+        window.switchGabSubTab = (sub) => {
+            const isMasjid = sub !== 'ied';
+            document.getElementById('adm-gab-panel-masjid').classList.toggle('hidden', !isMasjid);
+            document.getElementById('adm-gab-panel-ied').classList.toggle('hidden', isMasjid);
+
+            document.getElementById('adm-gab-tab1').className = isMasjid
+                ? 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-white text-blue-700 shadow-sm'
+                : 'py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600';
+            document.getElementById('adm-gab-tab2').className = !isMasjid
+                ? 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-white text-blue-700 shadow-sm'
+                : 'py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600';
+        };
+
+        window.switchIedCountdown = (mode) => {
+            activeIedCdMode = mode === 'kemenag' ? 'kemenag' : 'khgt';
+            const isKhgt = activeIedCdMode === 'khgt';
+            document.getElementById('cd-toggle-khgt').className = isKhgt
+                ? 'px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 transition-all'
+                : 'px-2.5 py-1 rounded-full text-blue-100 transition-all';
+            document.getElementById('cd-toggle-kemenag').className = !isKhgt
+                ? 'px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 transition-all'
+                : 'px-2.5 py-1 rounded-full text-blue-100 transition-all';
+            setElText('ied-cd-title', isKhgt ? 'Idul Fitri Versi Hisab (KHGT)' : 'Idul Fitri Versi Rukyah (Kemenag)');
+            updateCountdownsNow();
+        };
+
+        // --- LIGHTBOX (AMAN DARI TANDA PETIK) & SHARE ---
+        window.openLightbox = (url, caption) => {
+            document.getElementById('lightbox-img').src = url;
+            document.getElementById('lightbox-caption').textContent = caption || 'Dokumentasi Ramadhan Masjid Al-Marhamah';
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        };
+        window.openLightboxEl = (el) => {
+            if (!el) return;
+            openLightbox(el.dataset.lbUrl || '', el.dataset.lbCaption || '');
+        };
+        window.closeLightbox = () => {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        };
+
+        window.sharePortal = () => {
+            const url = window.location.href.split('#')[0];
+            const text = `Assalamu'alaikum Wr. Wb.\nPortal Informasi & Transparansi Panitia Ramadhan 1448 H Masjid Al-Marhamah & Gabungan 5 Masjid:\n👉 ${url}`;
+            if (navigator.share) {
+                navigator.share({ title: 'Ramadhan 1448 H - Masjid Al-Marhamah', text, url }).catch(() => {});
+            } else {
+                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+            }
+        };
+
+        // --- HITUNG MUNDUR ---
+        const TARGET_RAMADHAN = new Date('2027-02-07T18:00:00+07:00').getTime();
+        const TARGET_IED_KHGT = new Date('2027-03-09T06:15:00+07:00').getTime();
+        const TARGET_IED_KEMENAG = new Date('2027-03-10T06:15:00+07:00').getTime();
+
+        const calcParts = (target) => {
+            const diff = target - Date.now();
+            if (diff <= 0) return { d: '00', h: '00', m: '00', s: '00', done: true };
+            return {
+                d: String(Math.floor(diff / 86400000)).padStart(2, '0'),
+                h: String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0'),
+                m: String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0'),
+                s: String(Math.floor((diff % 60000) / 1000)).padStart(2, '0'),
+                done: false
+            };
+        };
+
+        const updateCountdownsNow = () => {
+            const r = calcParts(TARGET_RAMADHAN);
+            setElText('home-countdown-pill', r.done ? 'Ramadhan Tiba!' : `${r.d}h ${r.h}j ${r.m}m ${r.s}d`);
+
+            const iedTarget = activeIedCdMode === 'kemenag' ? TARGET_IED_KEMENAG : TARGET_IED_KHGT;
+            const i = calcParts(iedTarget);
+            setElText('ied-cd-days', i.d);
+            setElText('ied-cd-hours', i.h);
+            setElText('ied-cd-minutes', i.m);
+            setElText('ied-cd-seconds', i.s);
+
+            const hKhgt = calcParts(TARGET_IED_KHGT);
+            setElText('home-ied-cd-mini', hKhgt.done ? '1 Syawal 1448 H' : `H-${Number(hKhgt.d)} • KHGT & Kemenag`);
+        };
+
+        // --- RENDER TAMPILAN PUBLIK ---
+        const renderPublicViews = (data) => {
+            const lastUp = formatLastUpdate(data.last_update);
+            setElText('home-last-update', lastUp);
+            setElText('zis-last-update', `Update: ${lastUp}`);
+            setElText('admin-last-update', lastUp);
+
+            // 1. ZIS Al-Marhamah
+            const z = (data.zis && typeof data.zis === 'object') ? data.zis : {};
+            const beras = toSafeNumber(z.zakat_fitrah_beras_kg);
+            const fUang = toSafeNumber(z.zakat_fitrah_uang);
+            const maal = toSafeNumber(z.zakat_maal);
+            const fidyah = toSafeNumber(z.fidyah);
+            const infakUmum = toSafeNumber(z.infak_shodaqoh);
+            const totalZisUang = fUang + maal + fidyah + infakUmum;
+
+            setElText('home-sum-beras', `${beras.toLocaleString('id-ID')} Kg`);
+            setElText('home-sum-zis', formatRp(totalZisUang));
+            setElText('zis-banner-beras', `${beras.toLocaleString('id-ID')} Kg`);
+            setElText('zis-total-uang', formatRp(totalZisUang));
+            setElText('zis-fitrah-beras', `${beras.toLocaleString('id-ID')} Kg`);
+            setElText('zis-fitrah-uang', formatRp(fUang));
+            setElText('zis-maal', formatRp(maal));
+            setElText('zis-fidyah', formatRp(fidyah));
+            setElText('zis-infak-umum', formatRp(infakUmum));
+
+            // 2. Kultum Subuh & Imam (TABEL RINGKAS 3 KOLOM)
+            const kultum = Array.isArray(data.jadwal_kultum || data.kultum) ? (data.jadwal_kultum || data.kultum) : [];
+            setElText('kultum-count', `${kultum.length} jadwal`);
+            const kultumTbody = document.getElementById('kultum-tbody');
+            if (kultum.length === 0) {
+                kultumTbody.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-slate-400">Belum ada jadwal kultum & imam.</td></tr>';
+            } else {
+                kultumTbody.innerHTML = kultum.map((item, idx) => {
+                    const hijri = formatHariRamadhan(item.hari, idx);
+                    const tgl = formatTanggalIndo(item.tanggal);
+                    const parsed = parseKultumFields(item);
+                    const penceramahHtml = `<div class="font-bold text-slate-800 leading-snug break-words">${escapeHTML(parsed.penceramah || '-')}</div>`;
+                    const judulHtml = parsed.judul
+                        ? `<div class="text-[11px] text-slate-500 leading-snug mt-0.5 break-words">${escapeHTML(parsed.judul)}</div>`
+                        : '';
+                    const imamHtml = parsed.imam
+                        ? `<div class="font-bold text-teal-800 leading-snug break-words">${escapeHTML(parsed.imam)}</div>`
+                        : `<div class="text-slate-400">-</div>`;
+
+                    return `
+                        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}">
+                            <td class="py-3 px-2.5 align-top">
+                                <div class="font-extrabold text-emerald-700 leading-tight">${escapeHTML(hijri)}</div>
+                                <div class="text-[10px] text-slate-400 font-medium mt-0.5">${escapeHTML(tgl)}</div>
+                            </td>
+                            <td class="py-3 px-2 align-top">
+                                ${penceramahHtml}
+                                ${judulHtml}
+                            </td>
+                            <td class="py-3 px-2.5 align-top">
+                                ${imamHtml}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 3. Agenda Ramadhan
+            const agenda = Array.isArray(data.agenda) ? data.agenda : [];
+            const agendaContainer = document.getElementById('agenda-container');
+            if (agenda.length === 0) {
+                agendaContainer.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-xs border border-slate-200">Belum ada agenda kegiatan.</div>';
+            } else {
+                agendaContainer.innerHTML = agenda.map((item, idx) => {
+                    const badgeRaw = item.hari || item.tanggal || '';
+                    const badgeTxt = badgeRaw ? formatTanggalIndo(formatHariRamadhan(badgeRaw, idx)) : 'Ramadhan';
+                    return `
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">${escapeHTML(badgeTxt)}</span>
+                                <span class="text-[11px] font-bold text-amber-700"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(item.jam || item.waktu || 'Tentatif')}</span>
+                            </div>
+                            <h4 class="text-sm font-extrabold text-slate-800">${escapeHTML(item.judul || item.nama || 'Kegiatan Ramadhan')}</h4>
+                            ${item.deskripsi ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(item.deskripsi)}</p>` : ''}
+                            <div class="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1 border-t border-slate-100">
+                                <i class="fa-solid fa-location-dot text-emerald-600"></i>
+                                <span>${escapeHTML(item.lokasi || 'Masjid Al-Marhamah')}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. Infak Harian (Tarawih + Subuh + QRIS)
+            const infakList = Array.isArray(data.infak_harian) ? data.infak_harian : [];
+            const infakTbody = document.getElementById('infak-harian-tbody');
+            let totTarawih = 0, totSubuh = 0, totQris = 0;
+
+            if (infakList.length === 0) {
+                infakTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada data infak harian.</td></tr>';
+            } else {
+                infakTbody.innerHTML = infakList.map((item, idx) => {
+                    const p = parseInfakFields(item, idx);
+                    totTarawih += p.tarawih;
+                    totSubuh += p.subuh;
+                    totQris += p.qris;
+                    const rowTotal = p.tarawih + p.subuh + p.qris;
+                    return `
+                        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}">
+                            <td class="py-2.5 px-3 whitespace-nowrap">
+                                <div class="font-extrabold text-emerald-700 leading-tight">${escapeHTML(p.hari)}</div>
+                                <div class="text-[10px] text-slate-400 font-medium">${escapeHTML(p.tanggal)}</div>
+                            </td>
+                            <td class="py-2.5 px-2 text-right font-mono text-slate-700 whitespace-nowrap">${formatRp(p.tarawih)}</td>
+                            <td class="py-2.5 px-2 text-right font-mono text-slate-700 whitespace-nowrap">${formatRp(p.subuh)}</td>
+                            <td class="py-2.5 px-2 text-right font-mono font-semibold text-sky-700 whitespace-nowrap">${formatRp(p.qris)}</td>
+                            <td class="py-2.5 px-3 text-right font-mono font-extrabold text-emerald-700 whitespace-nowrap">${formatRp(rowTotal)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const totGabHarian = totTarawih + totSubuh + totQris;
+            setElText('total-tarawih', formatRp(totTarawih));
+            setElText('total-subuh', formatRp(totSubuh));
+            setElText('total-qris', formatRp(totQris));
+            setElText('total-gabungan-harian', formatRp(totGabHarian));
+            setElText('home-sum-infak', formatRp(totGabHarian));
+
+            // 5. Galeri Foto + Carousel Ken Burns (FIX: pakai data-attribute agar aman tanda petik)
+            const rawGaleri = (Array.isArray(data.galeri) && data.galeri.length > 0) ? data.galeri : FALLBACK_GALERI;
+            const validGaleri = rawGaleri.map((g) => {
+                const isObj = g && typeof g === 'object';
+                return {
+                    url: String(isObj ? (g.url || g.src || '') : g).trim(),
+                    caption: String(isObj ? (g.caption || g.alt || 'Dokumentasi Ramadhan') : 'Dokumentasi Ramadhan')
+                };
+            }).filter((g) => g.url);
+
+            document.getElementById('galeri-container').innerHTML = validGaleri.map((g) => `
+                <button type="button" data-lb-url="${escapeHTML(g.url)}" data-lb-caption="${escapeHTML(g.caption)}" onclick="openLightboxEl(this)" class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm text-left group">
+                    <div class="aspect-square overflow-hidden bg-slate-100">
+                        <img src="${escapeHTML(g.url)}" loading="lazy" alt="${escapeHTML(g.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-2.5 text-[11px] font-bold text-slate-700 line-clamp-2">${escapeHTML(g.caption)}</div>
+                </button>
+            `).join('');
+
+            document.getElementById('home-gallery-preview').innerHTML = validGaleri.slice(0, 5).map((g, idx) => `
+                <button type="button" data-lb-url="${escapeHTML(g.url)}" data-lb-caption="${escapeHTML(g.caption)}" onclick="openLightboxEl(this)" class="carousel-slide snap-start shrink-0 w-52 sm:w-56 h-40 rounded-2xl overflow-hidden relative text-left shadow-sm border border-slate-200 bg-slate-900 group">
+                    <img src="${escapeHTML(g.url)}" loading="lazy" alt="${escapeHTML(g.caption)}" class="ken-burns-img w-full h-full object-cover" style="animation-delay: -${idx * 2}s">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent p-3 flex flex-col justify-between">
+                        <span class="self-start bg-white/20 backdrop-blur-sm text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Dokumentasi</span>
+                        <span class="text-white text-xs font-bold line-clamp-2 leading-snug">${escapeHTML(g.caption)}</span>
+                    </div>
+                </button>
+            `).join('');
+
+            initHomeCarousel();
+
+            // 6. Gabungan 5 Masjid
+            const gab = data.gabungan_5_masjid || {};
+            const ied = gab.idul_fitri || {};
+            const rekap = Array.isArray(gab.rekap_masjid) ? gab.rekap_masjid : [];
+
+            const tglDual = parseIedDual(ied.tanggal, 'Selasa, 1 Syawal 1448 H / 9 Maret 2027', 'Rabu, 1 Syawal 1448 H / 10 Maret 2027 (Menunggu Sidang Isbat)');
+            const waktuDual = parseIedDual(ied.waktu, '06.15 WIB - Selesai', '06.15 WIB - Selesai');
+            const lokasiDual = parseIedDual(ied.lokasi, 'Jalan Utama Perum Jambusari, Wedomartani, Ngemplak', 'Jalan Utama Perum Jambusari, Wedomartani, Ngemplak');
+            const khatibDual = parseIedDual(ied.khatib, '-', '-');
+            const imamDual = parseIedDual(ied.imam, '-', '-');
+
+            setElText('gab-khgt-tanggal', tglDual.khgt);
+            setElText('gab-khgt-waktu', waktuDual.khgt);
+            setElText('gab-khgt-lokasi', lokasiDual.khgt);
+            setElText('gab-khgt-khatib', khatibDual.khgt);
+            setElText('gab-khgt-imam', imamDual.khgt);
+
+            setElText('gab-kemenag-tanggal', tglDual.kemenag);
+            setElText('gab-kemenag-waktu', waktuDual.kemenag);
+            setElText('gab-kemenag-lokasi', lokasiDual.kemenag);
+            setElText('gab-kemenag-khatib', khatibDual.kemenag);
+            setElText('gab-kemenag-imam', imamDual.kemenag);
+
+            const infakIed = toSafeNumber(ied.infak_sholat_ied);
+            const operasional = toSafeNumber(ied.operasional_panitia);
+            setElText('gab-ied-infak', formatRp(infakIed));
+            setElText('gab-ied-operasional', formatRp(operasional));
+            setElText('gab-ied-saldo', formatRp(infakIed - operasional));
+
+            let gBeras = 0, gFUang = 0, gMaal = 0, gFidyah = 0, gInfak = 0, gMustahik = 0;
+            const gabTbody = document.getElementById('gab-rekap-tbody');
+
+            if (rekap.length === 0) {
+                gabTbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data rekapitulasi 5 masjid.</td></tr>';
+            } else {
+                gabTbody.innerHTML = rekap.map((m, idx) => {
+                    const b = toSafeNumber(m.fitrah_beras_kg);
+                    const fu = toSafeNumber(m.fitrah_uang);
+                    const ml = toSafeNumber(m.zakat_maal);
+                    const fd = toSafeNumber(m.fidyah);
+                    const inf = toSafeNumber(m.infak);
+                    const ms = toSafeNumber(m.mustahik_jiwa);
+                    gBeras += b; gFUang += fu; gMaal += ml; gFidyah += fd; gInfak += inf; gMustahik += ms;
+
+                    return `
+                        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}">
+                            <td class="py-3 px-3">
+                                <div class="font-bold text-slate-800">${idx + 1}. ${escapeHTML(m.nama || MASTER_5_MASJID[idx]?.nama || '-')}</div>
+                                <div class="text-[10px] text-slate-500">${escapeHTML(m.wilayah || MASTER_5_MASJID[idx]?.wilayah || '')}</div>
+                            </td>
+                            <td class="py-3 px-2.5 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">${b.toLocaleString('id-ID')} Kg</td>
+                            <td class="py-3 px-2.5 text-right font-mono text-slate-700 whitespace-nowrap">${formatRp(fu)}</td>
+                            <td class="py-3 px-2.5 text-right font-mono text-slate-700 whitespace-nowrap">${formatRp(ml)}</td>
+                            <td class="py-3 px-2.5 text-right font-mono text-slate-700 whitespace-nowrap">${formatRp(fd)}</td>
+                            <td class="py-3 px-2.5 text-right font-mono text-slate-700 whitespace-nowrap">${formatRp(inf)}</td>
+                            <td class="py-3 px-3 text-right font-mono font-bold text-teal-700 whitespace-nowrap">${ms.toLocaleString('id-ID')} Jiwa</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            setElText('gab-sum-beras', `${gBeras.toLocaleString('id-ID')} Kg`);
+            setElText('gab-sum-uang', formatRp(gFUang + gMaal + gFidyah + gInfak));
+            setElText('gab-sum-mustahik', `${gMustahik.toLocaleString('id-ID')} Jiwa`);
+
+            setElText('gab-foot-beras', `${gBeras.toLocaleString('id-ID')} Kg`);
+            setElText('gab-foot-fitrah-uang', formatRp(gFUang));
+            setElText('gab-foot-maal', formatRp(gMaal));
+            setElText('gab-foot-fidyah', formatRp(gFidyah));
+            setElText('gab-foot-infak', formatRp(gInfak));
+            setElText('gab-foot-mustahik', `${gMustahik.toLocaleString('id-ID')} Jiwa`);
+        };
+
+        // --- FORM BUILDER ADMIN: INFAK HARIAN (TARAWIH, SUBUH & QRIS) ---
+        const addNextInfakRow = (scrollAndFocus = true) => {
+            const rows = document.querySelectorAll('#adm-infak-list .adm-infak-row');
+            let nextDayNum = rows.length + 1;
+            let nextISO = addDaysISO(RAMADHAN_START_ISO, rows.length);
+
+            if (rows.length > 0) {
+                const lastRow = rows[rows.length - 1];
+                const lastHari = lastRow.querySelector('.row-hari')?.value || '';
+                const lastDate = lastRow.querySelector('.row-tanggal')?.value || '';
+                nextDayNum = extractRamadhanDayNumber(lastHari, rows.length) + 1;
+                if (lastDate) {
+                    nextISO = addDaysISO(lastDate, 1);
+                } else {
+                    nextISO = addDaysISO(RAMADHAN_START_ISO, nextDayNum - 1);
+                }
+            }
+
+            const newCard = appendAdmInfak(`${nextDayNum} Ramadhan`, nextISO, 0, 0, 0, rows.length);
+            if (scrollAndFocus && newCard) {
+                newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => newCard.querySelector('.row-tarawih')?.focus(), 200);
+            }
+        };
+
+        const appendAdmInfak = (hari = '', tanggal = '', tarawih = 0, subuh = 0, qris = 0, idx = 0) => {
+            const list = document.getElementById('adm-infak-list');
+            list.querySelector('.empty-note')?.remove();
+            const card = document.createElement('div');
+            card.className = 'adm-infak-row bg-slate-50 rounded-2xl p-2.5 border border-slate-200 flex items-stretch gap-2';
+
+            const hijriStr = formatHariRamadhan(hari, idx);
+            const dayNum = extractRamadhanDayNumber(hijriStr, idx + 1);
+            const isoVal = toISODateValue(tanggal) || addDaysISO(RAMADHAN_START_ISO, dayNum - 1);
+            const trwVal = toSafeNumber(tarawih) > 0 ? formatRibuan(toSafeNumber(tarawih)) : '';
+            const sbhVal = toSafeNumber(subuh) > 0 ? formatRibuan(toSafeNumber(subuh)) : '';
+            const qrisVal = toSafeNumber(qris) > 0 ? formatRibuan(toSafeNumber(qris)) : '';
+
+            card.innerHTML = `
+                <div class="flex-1 min-w-0 space-y-2">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Tgl Hijriyah</label>
+                            <input type="text" class="row-hari w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold text-emerald-800" value="${escapeHTML(hijriStr)}" placeholder="1 Ramadhan">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Tgl Masehi</label>
+                            <input type="date" class="row-tanggal w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold text-slate-700" value="${escapeHTML(isoVal)}">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Infak Tarawih (Rp)</label>
+                            <input type="text" inputmode="numeric" data-format="rupiah" class="row-tarawih w-full bg-white border border-slate-300 focus:border-amber-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-800" value="${trwVal}" placeholder="Nominal...">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Infak Subuh (Rp)</label>
+                            <input type="text" inputmode="numeric" data-format="rupiah" class="row-subuh w-full bg-white border border-slate-300 focus:border-amber-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-800" value="${sbhVal}" placeholder="Nominal...">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-bold text-sky-700 uppercase mb-0.5"><i class="fa-solid fa-qrcode mr-1"></i>Infak QRIS (Rp)</label>
+                        <input type="text" inputmode="numeric" data-format="rupiah" class="row-qris w-full bg-sky-50/50 border border-sky-300 focus:bg-white focus:border-sky-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-sky-900" value="${qrisVal}" placeholder="Nominal scan QRIS hari ini...">
+                    </div>
+                </div>
+                <div class="flex flex-col justify-between gap-1.5 shrink-0 w-12">
+                    <button type="button" class="btn-del h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-xs" title="Hapus baris ini">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <button type="button" class="btn-add-inline flex-1 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold shadow-sm transition-all px-1" title="Tambah hari berikutnya">
+                        <i class="fa-solid fa-plus text-sm"></i>
+                        <span class="leading-none">Hari</span>
+                    </button>
+                </div>
+            `;
+
+            card.querySelector('.btn-del').addEventListener('click', () => {
+                if (!confirm('Hapus baris infak harian ini?')) return;
+                card.remove();
+                if (list.querySelectorAll('.adm-infak-row').length === 0) {
+                    list.innerHTML = '<p class="empty-note text-center text-xs text-slate-400 py-3">Belum ada baris infak harian. Ketuk <strong>+ Hari</strong> untuk memulai.</p>';
+                }
+            });
+            card.querySelector('.btn-add-inline').addEventListener('click', () => addNextInfakRow(true));
+
+            list.appendChild(card);
+            bindNumberFormatters(card);
+            return card;
+        };
+
+        // --- FORM BUILDER ADMIN: KULTUM & IMAM ---
+        const addNextKultumRow = (scrollAndFocus = true) => {
+            const rows = document.querySelectorAll('#adm-kultum-list .adm-kultum-row');
+            let nextDayNum = rows.length + 1;
+            let nextISO = addDaysISO(RAMADHAN_START_ISO, rows.length);
+
+            if (rows.length > 0) {
+                const lastRow = rows[rows.length - 1];
+                const lastHari = lastRow.querySelector('.row-kultum-hari')?.value || '';
+                const lastDate = lastRow.querySelector('.row-kultum-tgl')?.value || '';
+                nextDayNum = extractRamadhanDayNumber(lastHari, rows.length) + 1;
+                if (lastDate) {
+                    nextISO = addDaysISO(lastDate, 1);
+                } else {
+                    nextISO = addDaysISO(RAMADHAN_START_ISO, nextDayNum - 1);
+                }
+            }
+
+            const newCard = appendAdmKultum(`${nextDayNum} Ramadhan`, nextISO, '', '', '', rows.length);
+            if (scrollAndFocus && newCard) {
+                newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => newCard.querySelector('.row-kultum-penceramah')?.focus(), 200);
+            }
+        };
+
+        const appendAdmKultum = (hari = '', tanggal = '', penceramah = '', judul = '', imam = '', idx = 0) => {
+            const list = document.getElementById('adm-kultum-list');
+            list.querySelector('.empty-note')?.remove();
+            const card = document.createElement('div');
+            card.className = 'adm-kultum-row bg-slate-50 rounded-2xl p-2.5 border border-slate-200 flex items-stretch gap-2';
+
+            const hijriStr = formatHariRamadhan(hari, idx);
+            const dayNum = extractRamadhanDayNumber(hijriStr, idx + 1);
+            const isoVal = toISODateValue(tanggal) || addDaysISO(RAMADHAN_START_ISO, dayNum - 1);
+
+            card.innerHTML = `
+                <div class="flex-1 min-w-0 space-y-2">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Tgl Hijriyah</label>
+                            <input type="text" class="row-kultum-hari w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold text-emerald-800" value="${escapeHTML(hijriStr)}" placeholder="1 Ramadhan">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Tgl Masehi</label>
+                            <input type="date" class="row-kultum-tgl w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold text-slate-700" value="${escapeHTML(isoVal)}">
+                        </div>
+                    </div>
+                    <input type="text" class="row-kultum-penceramah w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800" value="${escapeHTML(penceramah)}" placeholder="Nama Penceramah Kultum Subuh">
+                    <input type="text" class="row-kultum-judul w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-700" value="${escapeHTML(judul)}" placeholder="Judul / Tema Kultum">
+                    <input type="text" class="row-kultum-imam w-full bg-white border border-teal-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-900" value="${escapeHTML(imam)}" placeholder="Imam (Maghrib, Isya', Tarawih, Subuh)">
+                </div>
+                <div class="flex flex-col justify-between gap-1.5 shrink-0 w-12">
+                    <button type="button" class="btn-del h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-xs" title="Hapus baris ini">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <button type="button" class="btn-add-inline flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold shadow-sm transition-all px-1" title="Tambah jadwal baru">
+                        <i class="fa-solid fa-plus text-sm"></i>
+                        <span class="leading-none">Jadwal</span>
+                    </button>
+                </div>
+            `;
+
+            card.querySelector('.btn-del').addEventListener('click', () => {
+                if (confirm('Hapus jadwal kultum & imam ini?')) card.remove();
+            });
+            card.querySelector('.btn-add-inline').addEventListener('click', () => addNextKultumRow(true));
+
+            list.appendChild(card);
+            return card;
+        };
+
+        const appendAdmAgenda = (hari = '', jam = '', judul = '', deskripsi = '', lokasi = 'Masjid Al-Marhamah') => {
+            const list = document.getElementById('adm-agenda-list');
+            list.querySelector('.empty-note')?.remove();
+            const card = document.createElement('div');
+            card.className = 'adm-agenda-row bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2';
+            const cleanHari = hari ? formatTanggalIndo(hari) : '';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="grid grid-cols-2 gap-2 flex-1">
+                        <input type="text" class="row-agenda-waktu bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold" value="${escapeHTML(cleanHari === '-' ? '' : cleanHari)}" placeholder="17 Ramadhan">
+                        <input type="text" class="row-agenda-jam bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" value="${escapeHTML(jam)}" placeholder="19.30 WIB">
+                    </div>
+                    <button type="button" class="btn-del text-rose-500 hover:text-rose-700 p-1.5 text-xs"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+                <input type="text" class="row-agenda-judul w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold" value="${escapeHTML(judul)}" placeholder="Judul Kegiatan">
+                <textarea rows="2" class="row-agenda-desc w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" placeholder="Deskripsi singkat...">${escapeHTML(deskripsi)}</textarea>
+                <input type="text" class="row-agenda-lokasi w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" value="${escapeHTML(lokasi)}" placeholder="Lokasi">
+            `;
+            card.querySelector('.btn-del').addEventListener('click', () => {
+                if (confirm('Hapus agenda ini?')) card.remove();
+            });
+            list.appendChild(card);
+        };
+
+        const appendAdmGaleri = (url = '', caption = '') => {
+            const list = document.getElementById('adm-galeri-list');
+            list.querySelector('.empty-note')?.remove();
+            const card = document.createElement('div');
+            card.className = 'adm-galeri-row bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <input type="text" class="row-galeri-url flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" value="${escapeHTML(url)}" placeholder="img/1.jpg">
+                    <button type="button" class="btn-del text-rose-500 hover:text-rose-700 p-1.5 text-xs"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+                <input type="text" class="row-galeri-caption w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" value="${escapeHTML(caption)}" placeholder="Keterangan foto">
+            `;
+            card.querySelector('.btn-del').addEventListener('click', () => {
+                if (confirm('Hapus foto galeri ini?')) card.remove();
+            });
+            list.appendChild(card);
+        };
+
+        const clearInputsByIds = (ids) => {
+            ids.forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+        };
+
+        const updateSelectedMasjidView = () => {
+            const selVal = document.getElementById('filter-masjid-select').value;
+            const ph = document.getElementById('adm-masjid-placeholder');
+            const wrap = document.getElementById('adm-masjid-form-wrap');
+
+            if (selVal === '') {
+                ph.classList.remove('hidden');
+                wrap.classList.add('hidden');
+                return;
+            }
+
+            const idx = Number(selVal);
+            const master = MASTER_5_MASJID[idx];
+            const rekap = appData.gabungan_5_masjid?.rekap_masjid || [];
+            const m = rekap[idx] || {};
+
+            setElText('sel-masjid-title', `${idx + 1}. ${master.nama} (${master.wilayah})`);
+            setElText('sel-masjid-updated', `Update: ${m.updated_at ? formatLastUpdate(m.updated_at) : '-'}`);
+            setElText('cur-m-beras', `${toSafeNumber(m.fitrah_beras_kg).toLocaleString('id-ID')} Kg`);
+            setElText('cur-m-fuang', formatRp(m.fitrah_uang));
+            setElText('cur-m-maal', formatRp(m.zakat_maal));
+            setElText('cur-m-fidyah', formatRp(m.fidyah));
+            setElText('cur-m-infak', formatRp(m.infak));
+            setElText('cur-m-mustahik', `${toSafeNumber(m.mustahik_jiwa).toLocaleString('id-ID')} Jiwa`);
+            setElText('btn-save-masjid-label', `Simpan Data ${master.nama}`);
+
+            clearInputsByIds(['m-inp-beras', 'm-inp-fuang', 'm-inp-maal', 'm-inp-fidyah', 'm-inp-infak', 'm-inp-mustahik']);
+
+            ph.classList.add('hidden');
+            wrap.classList.remove('hidden');
+        };
+
+        const renderAdminForms = (data) => {
+            const z = data.zis || {};
+            setElText('cur-zis-beras', `Tersimpan: ${toSafeNumber(z.zakat_fitrah_beras_kg).toLocaleString('id-ID')} Kg`);
+            setElText('cur-zis-fitrah-uang', `Tersimpan: ${formatRp(z.zakat_fitrah_uang)}`);
+            setElText('cur-zis-maal', `Tersimpan: ${formatRp(z.zakat_maal)}`);
+            setElText('cur-zis-fidyah', `Tersimpan: ${formatRp(z.fidyah)}`);
+            setElText('cur-zis-infak', `Tersimpan: ${formatRp(z.infak_shodaqoh)}`);
+
+            // Infak Harian (Tarawih, Subuh & QRIS)
+            const infakListEl = document.getElementById('adm-infak-list');
+            infakListEl.innerHTML = '';
+            const infaks = Array.isArray(data.infak_harian) ? data.infak_harian : [];
+            if (infaks.length === 0) {
+                appendAdmInfak('1 Ramadhan', RAMADHAN_START_ISO, 0, 0, 0, 0);
+            } else {
+                infaks.forEach((i, idx) => {
+                    const p = parseInfakFields(i, idx);
+                    appendAdmInfak(p.hari, p.tanggalRaw, p.tarawih, p.subuh, p.qris, idx);
+                });
+            }
+
+            const kultumListEl = document.getElementById('adm-kultum-list');
+            kultumListEl.innerHTML = '';
+            const kultums = Array.isArray(data.jadwal_kultum) ? data.jadwal_kultum : [];
+            if (kultums.length === 0) {
+                kultumListEl.innerHTML = '<p class="empty-note text-center text-xs text-slate-400 py-3">Belum ada jadwal kultum & imam. Ketuk <strong>+ Jadwal</strong> untuk memulai.</p>';
+            } else {
+                kultums.forEach((i, idx) => {
+                    const parsed = parseKultumFields(i);
+                    appendAdmKultum(i.hari, i.tanggal, parsed.penceramah, parsed.judul, parsed.imam, idx);
+                });
+            }
+
+            const agendaListEl = document.getElementById('adm-agenda-list');
+            agendaListEl.innerHTML = '';
+            const agendas = Array.isArray(data.agenda) ? data.agenda : [];
+            if (agendas.length === 0) agendaListEl.innerHTML = '<p class="empty-note text-center text-xs text-slate-400 py-3">Belum ada agenda kegiatan.</p>';
+            else agendas.forEach((i) => appendAdmAgenda(i.hari, i.jam, i.judul, i.deskripsi, i.lokasi));
+
+            const galeriListEl = document.getElementById('adm-galeri-list');
+            galeriListEl.innerHTML = '';
+            const galeris = Array.isArray(data.galeri) ? data.galeri : [];
+            if (galeris.length === 0) galeriListEl.innerHTML = '<p class="empty-note text-center text-xs text-slate-400 py-3">Belum ada foto galeri.</p>';
+            else galeris.forEach((i) => appendAdmGaleri(i.url, i.caption));
+
+            updateSelectedMasjidView();
+
+            const ied = data.gabungan_5_masjid?.idul_fitri || {};
+            const tglDual = parseIedDual(ied.tanggal, 'Selasa, 9 Maret 2027', 'Rabu, 10 Maret 2027');
+            const waktuDual = parseIedDual(ied.waktu, '06.15 WIB', '06.15 WIB');
+            const lokasiDual = parseIedDual(ied.lokasi, 'Jl. Utama Jambusari', 'Jl. Utama Jambusari');
+            const khatibDual = parseIedDual(ied.khatib, '-', '-');
+            const imamDual = parseIedDual(ied.imam, '-', '-');
+
+            const shortHint = (s) => s && s !== '-' ? `(${s.length > 26 ? s.slice(0, 26) + '…' : s})` : '';
+            setElText('hint-khgt-tgl', shortHint(tglDual.khgt));
+            setElText('hint-khgt-waktu', shortHint(waktuDual.khgt));
+            setElText('hint-khgt-lokasi', shortHint(lokasiDual.khgt));
+            setElText('hint-khgt-khatib', shortHint(khatibDual.khgt));
+            setElText('hint-khgt-imam', shortHint(imamDual.khgt));
+
+            setElText('hint-kemenag-tgl', shortHint(tglDual.kemenag));
+            setElText('hint-kemenag-waktu', shortHint(waktuDual.kemenag));
+            setElText('hint-kemenag-lokasi', shortHint(lokasiDual.kemenag));
+            setElText('hint-kemenag-khatib', shortHint(khatibDual.kemenag));
+            setElText('hint-kemenag-imam', shortHint(imamDual.kemenag));
+
+            setElText('cur-ied-infak', `Tersimpan: ${formatRp(ied.infak_sholat_ied)}`);
+            setElText('cur-ied-operasional', `Tersimpan: ${formatRp(ied.operasional_panitia)}`);
+        };
+
+        // --- HELPER SIMPAN INTERNAL AL-MARHAMAH (ZIS / INFAK / UMUM) ---
+        const postAlMarhamahPayload = async (role, overrides, btn, loadingText, onSuccess) => {
+            if (!unlockedPins[role]) {
+                showPinLockScreen(role);
+                return;
+            }
+            if (!isDataLoaded) {
+                showToast('Sedang memuat data server, coba klik lagi sebentar...', true);
+                refreshAllData(false);
+                return;
+            }
+
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>${loadingText}</span>`;
+
+            try {
+                const payload = {
+                    action: 'update_almarhamah',
+                    pin: unlockedPins[role],
+                    zis: overrides.zis || appData.zis || {
+                        zakat_fitrah_beras_kg: 0,
+                        zakat_fitrah_uang: 0,
+                        zakat_maal: 0,
+                        fidyah: 0,
+                        infak_shodaqoh: 0
+                    },
+                    infak_harian: overrides.infak_harian || appData.infak_harian || [],
+                    jadwal_kultum: overrides.jadwal_kultum || appData.jadwal_kultum || [],
+                    agenda: overrides.agenda || appData.agenda || [],
+                    galeri: overrides.galeri || appData.galeri || []
+                };
+
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (json.status !== 'ok') throw new Error(json.message || 'Gagal menyimpan');
+
+                if (onSuccess) onSuccess();
+                showToast(json.message || 'Data berhasil disimpan ke server!');
+                await refreshAllData(false);
+            } catch (err) {
+                showToast('Gagal menyimpan: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        };
+
+        const saveZisAlMarhamah = async () => {
+            const ids = ['inp-zis-beras', 'inp-zis-fitrah-uang', 'inp-zis-maal', 'inp-zis-fidyah', 'inp-zis-infak'];
+            const vals = ids.map((id) => document.getElementById(id).value.trim());
+            if (vals.every((v) => v === '')) {
+                showToast('Belum ada angka ZIS baru yang diisi.', true);
+                return;
+            }
+
+            const cur = appData.zis || {};
+            const nextZis = {
+                zakat_fitrah_beras_kg: vals[0] !== '' ? parseDesimal(vals[0]) : toSafeNumber(cur.zakat_fitrah_beras_kg),
+                zakat_fitrah_uang: vals[1] !== '' ? parseRibuan(vals[1]) : toSafeNumber(cur.zakat_fitrah_uang),
+                zakat_maal: vals[2] !== '' ? parseRibuan(vals[2]) : toSafeNumber(cur.zakat_maal),
+                fidyah: vals[3] !== '' ? parseRibuan(vals[3]) : toSafeNumber(cur.fidyah),
+                infak_shodaqoh: vals[4] !== '' ? parseRibuan(vals[4]) : toSafeNumber(cur.infak_shodaqoh)
+            };
+
+            await postAlMarhamahPayload(
+                'zis',
+                { zis: nextZis },
+                document.getElementById('btn-save-zis-alm'),
+                'Menyimpan ZIS...',
+                () => clearInputsByIds(ids)
+            );
+        };
+
+        const saveInfakAlMarhamah = async () => {
+            const infak_harian = [];
+            document.querySelectorAll('#adm-infak-list .adm-infak-row').forEach((row, idx) => {
+                const hari = cleanPipe(row.querySelector('.row-hari').value);
+                const tanggalRaw = row.querySelector('.row-tanggal').value.trim();
+                const tarawih = parseRibuan(row.querySelector('.row-tarawih').value);
+                const subuh = parseRibuan(row.querySelector('.row-subuh').value);
+                const qris = parseRibuan(row.querySelector('.row-qris').value);
+                if (tarawih > 0 || subuh > 0 || qris > 0) {
+                    const cleanHari = formatHariRamadhan(hari, idx);
+                    const packedHari = qris > 0 ? `${cleanHari} || QRIS:${qris}` : cleanHari;
+                    infak_harian.push({
+                        hari: packedHari,
+                        tanggal: tanggalRaw ? formatTanggalIndo(tanggalRaw) : '-',
+                        tarawih,
+                        subuh,
+                        qris
+                    });
+                }
+            });
+
+            const existingCount = Array.isArray(appData.infak_harian) ? appData.infak_harian.length : 0;
+            if (infak_harian.length === 0 && existingCount === 0) {
+                showToast('Isi angka Infak Tarawih, Subuh, atau QRIS terlebih dahulu.', true);
+                return;
+            }
+
+            await postAlMarhamahPayload(
+                'infak',
+                { infak_harian },
+                document.getElementById('btn-save-infak-alm'),
+                'Menyimpan Infak Harian...'
+            );
+        };
+
+        const saveUmumAlMarhamah = async () => {
+            const jadwal_kultum = [];
+            document.querySelectorAll('#adm-kultum-list .adm-kultum-row').forEach((row, idx) => {
+                const hari = row.querySelector('.row-kultum-hari').value.trim();
+                const tanggalRaw = row.querySelector('.row-kultum-tgl').value.trim();
+                const penceramah = cleanPipe(row.querySelector('.row-kultum-penceramah').value);
+                const judul = cleanPipe(row.querySelector('.row-kultum-judul').value);
+                const imam = cleanPipe(row.querySelector('.row-kultum-imam').value);
+                if (hari || tanggalRaw || penceramah || judul || imam) {
+                    const packedPenceramah = (judul || imam)
+                        ? `${penceramah} || ${judul} || ${imam}`
+                        : penceramah;
+                    jadwal_kultum.push({
+                        hari: formatHariRamadhan(hari, idx),
+                        tanggal: tanggalRaw ? formatTanggalIndo(tanggalRaw) : '-',
+                        penceramah_subuh: packedPenceramah,
+                        judul,
+                        imam
+                    });
+                }
+            });
+
+            const agenda = [];
+            document.querySelectorAll('#adm-agenda-list .adm-agenda-row').forEach((row) => {
+                const hari = row.querySelector('.row-agenda-waktu').value.trim();
+                const jam = row.querySelector('.row-agenda-jam').value.trim();
+                const judul = row.querySelector('.row-agenda-judul').value.trim();
+                const deskripsi = row.querySelector('.row-agenda-desc').value.trim();
+                const lokasi = row.querySelector('.row-agenda-lokasi').value.trim() || 'Masjid Al-Marhamah';
+                if (hari || judul) agenda.push({ hari, jam, judul, deskripsi, lokasi });
+            });
+
+            const galeri = [];
+            document.querySelectorAll('#adm-galeri-list .adm-galeri-row').forEach((row) => {
+                const url = row.querySelector('.row-galeri-url').value.trim();
+                const caption = row.querySelector('.row-galeri-caption').value.trim();
+                if (url) galeri.push({ url, caption });
+            });
+
+            await postAlMarhamahPayload(
+                'umum',
+                { jadwal_kultum, agenda, galeri },
+                document.getElementById('btn-save-umum-alm'),
+                'Menyimpan Jadwal & Galeri...'
+            );
+        };
+
+        // --- SIMPAN ADMIN GABUNGAN 5 MASJID ---
+        const saveSelectedMasjid = async () => {
+            if (!unlockedPins.gabungan) {
+                showPinLockScreen('gabungan');
+                return;
+            }
+            if (!isDataLoaded) {
+                showToast('Sedang memuat data server, coba sebentar lagi...', true);
+                refreshAllData(false);
+                return;
+            }
+            const selVal = document.getElementById('filter-masjid-select').value;
+            if (selVal === '') {
+                showToast('Pilih masjid terlebih dahulu!', true);
+                return;
+            }
+
+            const ids = ['m-inp-beras', 'm-inp-fuang', 'm-inp-maal', 'm-inp-fidyah', 'm-inp-infak', 'm-inp-mustahik'];
+            const vals = ids.map((id) => document.getElementById(id).value.trim());
+            if (vals.every((v) => v === '')) {
+                showToast('Belum ada angka baru yang diisi untuk masjid ini.', true);
+                return;
+            }
+
+            const idx = Number(selVal);
+            const cur = (appData.gabungan_5_masjid?.rekap_masjid || [])[idx] || {};
+
+            const btn = document.getElementById('btn-save-selected-masjid');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan Data Masjid...</span>';
+
+            try {
+                const payload = {
+                    action: 'update_masjid',
+                    pin: unlockedPins.gabungan,
+                    index: idx,
+                    fitrah_beras_kg: vals[0] !== '' ? parseDesimal(vals[0]) : toSafeNumber(cur.fitrah_beras_kg),
+                    fitrah_uang: vals[1] !== '' ? parseRibuan(vals[1]) : toSafeNumber(cur.fitrah_uang),
+                    zakat_maal: vals[2] !== '' ? parseRibuan(vals[2]) : toSafeNumber(cur.zakat_maal),
+                    fidyah: vals[3] !== '' ? parseRibuan(vals[3]) : toSafeNumber(cur.fidyah),
+                    infak: vals[4] !== '' ? parseRibuan(vals[4]) : toSafeNumber(cur.infak),
+                    mustahik_jiwa: vals[5] !== '' ? parseRibuan(vals[5]) : toSafeNumber(cur.mustahik_jiwa)
+                };
+
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (json.status !== 'ok') throw new Error(json.message || 'Gagal menyimpan');
+
+                clearInputsByIds(ids);
+                showToast(json.message || 'Data masjid tersimpan & kolom dikosongkan!');
+                await refreshAllData(false);
+            } catch (err) {
+                showToast('Gagal menyimpan: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        };
+
+        const saveInfoIed = async () => {
+            if (!unlockedPins.gabungan) {
+                showPinLockScreen('gabungan');
+                return;
+            }
+            if (!isDataLoaded) {
+                showToast('Sedang memuat data server, coba sebentar lagi...', true);
+                refreshAllData(false);
+                return;
+            }
+
+            const ids = [
+                'inp-khgt-tanggal', 'inp-khgt-waktu', 'inp-khgt-lokasi', 'inp-khgt-khatib', 'inp-khgt-imam',
+                'inp-kemenag-tanggal', 'inp-kemenag-waktu', 'inp-kemenag-lokasi', 'inp-kemenag-khatib', 'inp-kemenag-imam',
+                'inp-ied-infak', 'inp-ied-operasional'
+            ];
+            const vals = ids.map((id) => document.getElementById(id).value.trim());
+            if (vals.every((v) => v === '')) {
+                showToast('Belum ada perubahan Info atau Kas Sholat Ied yang diisi.', true);
+                return;
+            }
+
+            const cur = appData.gabungan_5_masjid?.idul_fitri || {};
+            const curTgl = parseIedDual(cur.tanggal, 'Selasa, 1 Syawal 1448 H / 9 Maret 2027', 'Rabu, 1 Syawal 1448 H / 10 Maret 2027 (Menunggu Sidang Isbat)');
+            const curWaktu = parseIedDual(cur.waktu, '06.15 WIB - Selesai', '06.15 WIB - Selesai');
+            const curLokasi = parseIedDual(cur.lokasi, 'Jalan Utama Perum Jambusari, Wedomartani, Ngemplak', 'Jalan Utama Perum Jambusari, Wedomartani, Ngemplak');
+            const curKhatib = parseIedDual(cur.khatib, '-', '-');
+            const curImam = parseIedDual(cur.imam, '-', '-');
+
+            const btn = document.getElementById('btn-save-ied');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan Info Sholat Ied...</span>';
+
+            try {
+                const payload = {
+                    action: 'update_ied',
+                    pin: unlockedPins.gabungan,
+                    tanggal: packIedDual(vals[0] || curTgl.khgt, vals[5] || curTgl.kemenag),
+                    waktu: packIedDual(vals[1] || curWaktu.khgt, vals[6] || curWaktu.kemenag),
+                    lokasi: packIedDual(vals[2] || curLokasi.khgt, vals[7] || curLokasi.kemenag),
+                    khatib: packIedDual(vals[3] || curKhatib.khgt, vals[8] || curKhatib.kemenag),
+                    imam: packIedDual(vals[4] || curImam.khgt, vals[9] || curImam.kemenag),
+                    infak_sholat_ied: vals[10] !== '' ? parseRibuan(vals[10]) : toSafeNumber(cur.infak_sholat_ied),
+                    operasional_panitia: vals[11] !== '' ? parseRibuan(vals[11]) : toSafeNumber(cur.operasional_panitia)
+                };
+
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (json.status !== 'ok') throw new Error(json.message || 'Gagal menyimpan');
+
+                clearInputsByIds(ids);
+                showToast(json.message || 'Info & Kas Sholat Idul Fitri tersimpan!');
+                await refreshAllData(false);
+            } catch (err) {
+                showToast('Gagal menyimpan Info Ied: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        };
+
+        // --- LIVE SEARCH BERANDA ---
+        const initGlobalSearch = () => {
+            const input = document.getElementById('global-search');
+            const box = document.getElementById('search-results-box');
+            const clearBtn = document.getElementById('btn-clear-search');
+
+            const runSearch = () => {
+                const q = input.value.trim().toLowerCase();
+                clearBtn.classList.toggle('hidden', !q);
+                if (!q) {
+                    box.classList.add('hidden');
+                    return;
+                }
+
+                const hits = [];
+
+                (appData.jadwal_kultum || []).forEach((k, idx) => {
+                    const hijri = formatHariRamadhan(k.hari, idx);
+                    const tgl = formatTanggalIndo(k.tanggal);
+                    const parsed = parseKultumFields(k);
+                    if (`${hijri} ${tgl} ${parsed.penceramah} ${parsed.judul} ${parsed.imam}`.toLowerCase().includes(q)) {
+                        const detailParts = [`${hijri} (${tgl})`];
+                        if (parsed.judul) detailParts.push(parsed.judul);
+                        if (parsed.imam) detailParts.push(`Imam: ${parsed.imam}`);
+                        hits.push({
+                            badge: 'Kultum & Imam',
+                            title: parsed.penceramah || parsed.imam || '-',
+                            sub: detailParts.join(' • '),
+                            action: () => openJadwalTab('kultum')
+                        });
+                    }
+                });
+
+                (appData.agenda || []).forEach((a) => {
+                    if (`${a.hari || ''} ${a.judul || ''} ${a.deskripsi || ''} ${a.lokasi || ''}`.toLowerCase().includes(q)) {
+                        hits.push({ badge: 'Agenda', title: a.judul || 'Agenda Ramadhan', sub: `${formatTanggalIndo(a.hari || '')} • ${a.jam || ''}`, action: () => openJadwalTab('agenda') });
+                    }
+                });
+
+                (appData.gabungan_5_masjid?.rekap_masjid || []).forEach((m, idx) => {
+                    const nama = m.nama || MASTER_5_MASJID[idx]?.nama || '';
+                    const wil = m.wilayah || MASTER_5_MASJID[idx]?.wilayah || '';
+                    if (`${nama} ${wil}`.toLowerCase().includes(q)) {
+                        hits.push({ badge: '5 Masjid', title: nama, sub: `${wil} • Beras: ${toSafeNumber(m.fitrah_beras_kg)} Kg`, action: () => navigateTo('gabungan') });
+                    }
+                });
+
+                if ('zis zakat fitrah maal fidyah sedekah'.includes(q)) {
+                    hits.push({ badge: 'Menu', title: 'Laporan ZIS & Fidyah Al-Marhamah', sub: 'Lihat perolehan ZIS terbaru', action: () => navigateTo('zis') });
+                }
+                if ('infak tarawih subuh harian kas qris scan'.includes(q)) {
+                    hits.push({ badge: 'Menu', title: 'Infak Harian (Tarawih, Subuh & QRIS)', sub: 'Lihat laporan kotak amal & scan QRIS', action: () => navigateTo('infak') });
+                }
+                if ('ied idul fitri khatib imam syawal hisab khgt rukyah kemenag'.includes(q)) {
+                    hits.push({ badge: '5 Masjid', title: 'Sholat Idul Fitri (KHGT & Kemenag)', sub: 'Jadwal 2 versi, khatib, imam & kas Ied', action: () => navigateTo('gabungan') });
+                }
+
+                if (hits.length === 0) {
+                    box.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">Tidak ditemukan hasil untuk kata kunci tersebut.</div>';
+                } else {
+                    box.innerHTML = '';
+                    hits.slice(0, 8).forEach((h) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'w-full px-4 py-3 text-left hover:bg-emerald-50 flex items-center justify-between gap-2 transition-colors';
+                        btn.innerHTML = `
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">${escapeHTML(h.badge)}</span>
+                                <p class="text-xs font-bold text-slate-800 mt-1 truncate">${escapeHTML(h.title)}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${escapeHTML(h.sub)}</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-xs text-slate-400 shrink-0"></i>
+                        `;
+                        btn.addEventListener('click', () => {
+                            box.classList.add('hidden');
+                            h.action();
+                        });
+                        box.appendChild(btn);
+                    });
+                }
+                box.classList.remove('hidden');
+            };
+
+            input.addEventListener('input', runSearch);
+            clearBtn.addEventListener('click', () => {
+                input.value = '';
+                runSearch();
+                input.focus();
+            });
+        };
+
+        // --- MUAT DATA SERVER (FALLBACK data.json) ---
+        window.refreshAllData = async (showNotice = false) => {
+            const spinIcon = document.getElementById('top-refresh-icon');
+            if (spinIcon) spinIcon.classList.add('fa-spin');
+
+            try {
+                const res = await fetch(GAS_URL, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data || typeof data !== 'object' || data.status === 'error') {
+                    throw new Error(data?.message || 'Respon server tidak valid');
+                }
+                appData = data;
+                isDataLoaded = true;
+                renderPublicViews(appData);
+                renderAdminForms(appData);
+                if (showNotice) showToast('Data berhasil diperbarui dari server.');
+            } catch (err) {
+                console.warn('Gagal muat dari GAS, mencoba data.json:', err);
+                try {
+                    const fbRes = await fetch('data.json', { cache: 'no-store' });
+                    if (!fbRes.ok) throw new Error(`HTTP ${fbRes.status}`);
+                    appData = await fbRes.json();
+                    isDataLoaded = true;
+                    renderPublicViews(appData);
+                    renderAdminForms(appData);
+                    if (showNotice) showToast('Menampilkan data cadangan lokal (data.json).', true);
+                } catch (fbErr) {
+                    console.error('Fallback gagal:', fbErr);
+                    setElText('home-last-update', 'Belum ada data');
+                    initHomeCarousel();
+                    if (showNotice) showToast('Gagal memuat data dari server.', true);
+                }
+            } finally {
+                if (spinIcon) spinIcon.classList.remove('fa-spin');
+            }
+        };
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            bindNumberFormatters(document);
+            updateCountdownsNow();
+            setInterval(updateCountdownsNow, 1000);
+            initGlobalSearch();
+            updateGateBadges();
+            initHomeCarousel();
+
+            // Event Kunci PIN di awal
+            document.getElementById('btn-verify-pin').addEventListener('click', verifyLockPin);
+            const pinLockInput = document.getElementById('pin-lock-input');
+            pinLockInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') verifyLockPin();
+            });
+            pinLockInput.addEventListener('input', () => {
+                document.getElementById('pin-lock-error').classList.add('hidden');
+            });
+
+            // Tombol 3 Admin Internal Al-Marhamah
+            document.getElementById('btn-save-zis-alm').addEventListener('click', saveZisAlMarhamah);
+            document.getElementById('btn-add-infak').addEventListener('click', () => addNextInfakRow(true));
+            document.getElementById('btn-save-infak-alm').addEventListener('click', saveInfakAlMarhamah);
+            document.getElementById('btn-save-umum-alm').addEventListener('click', saveUmumAlMarhamah);
+
+            document.getElementById('btn-add-kultum').addEventListener('click', () => addNextKultumRow(true));
+            document.getElementById('btn-add-agenda').addEventListener('click', () => {
+                appendAdmAgenda('', '', '', '', 'Masjid Al-Marhamah');
+            });
+            document.getElementById('btn-add-galeri').addEventListener('click', () => {
+                const n = document.querySelectorAll('#adm-galeri-list .adm-galeri-row').length + 1;
+                appendAdmGaleri(`img/${n}.jpg`, '');
+            });
+
+            // Tombol Admin Gabungan 5 Masjid
+            document.getElementById('filter-masjid-select').addEventListener('change', updateSelectedMasjidView);
+            document.getElementById('btn-save-selected-masjid').addEventListener('click', saveSelectedMasjid);
+            document.getElementById('btn-save-ied').addEventListener('click', saveInfoIed);
+
+            document.getElementById('toast-close').addEventListener('click', () => {
+                document.getElementById('toast-box').classList.add('hidden');
+            });
+
+            const hash = window.location.hash.replace('#', '').toLowerCase();
+            if (hash === 'admin') openAdminTab('gate');
+            else if (VIEWS.includes(hash)) navigateTo(hash);
+
+            refreshAllData(false);
+        });
+    </script>
+</body>
+</html>
+
 
