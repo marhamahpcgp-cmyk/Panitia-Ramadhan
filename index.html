@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#059669">
+    <title>Ramadhan 1448 H — Masjid Al-Marhamah & Gabungan 5 Masjid</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        amiri: ['Amiri', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #eef5f1;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-shell {
+            background: linear-gradient(180deg, #dcf5e8 0%, #f1faf5 240px, #f8fafc 460px, #f8fafc 100%);
+            min-height: 100vh;
+        }
+        .main-menu-card {
+            background: #ffffff;
+            border: 1.5px solid #6ee7b7;
+            box-shadow: 0 10px 28px -8px rgba(5, 150, 105, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+        .strip-gradient {
+            background: linear-gradient(90deg, #059669 0%, #0d9488 55%, #14b8a6 100%);
+        }
+        .strip-infak {
+            background: linear-gradient(90deg, #d97706 0%, #ea580c 55%, #f59e0b 100%);
+        }
+        .strip-umum {
+            background: linear-gradient(90deg, #0f766e 0%, #0d9488 55%, #0284c7 100%);
+        }
+        .strip-gabungan {
+            background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
+        }
+        .badge-1448 {
+            background: linear-gradient(135deg, #fde047 0%, #eab308 45%, #ca8a04 100%);
+            padding: 3px;
+            box-shadow: 0 4px 12px rgba(202, 138, 4, 0.3);
+        }
+        .badge-1448-inner {
+            background: radial-gradient(circle at 30% 30%, #10b981 0%, #065f46 100%);
+        }
+        .center-fab {
+            background: linear-gradient(145deg, #10b981 0%, #047857 100%);
+            border: 3px solid #facc15;
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.4), 0 0 0 4px #ffffff;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .view-section { animation: fadeSlide 0.2s ease-out; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake-error { animation: shakeX 0.32s ease-in-out; }
+
+        /* ANIMASI KEN BURNS (ZOOM HALUS) & KARTU GALERI */
+        @keyframes kenBurnsSlow {
+            0% { transform: scale(1) translate3d(0, 0, 0); }
+            100% { transform: scale(1.11) translate3d(-1.5%, -1%, 0); }
+        }
+        .ken-burns-img {
+            animation: kenBurnsSlow 11s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+        .carousel-slide {
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .carousel-dot {
+            height: 6px;
+            border-radius: 9999px;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ken-burns-img { animation: none; }
+        }
+
+        .nav-active {
+            color: #059669 !important;
+            font-weight: 700;
+        }
+        .nav-active .nav-dot {
+            opacity: 1 !important;
+        }
+        .menu-tile:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="font-sans text-slate-800 antialiased">
+
+    <!-- APP CONTAINER -->
+    <div class="app-shell max-w-xl mx-auto shadow-2xl shadow-emerald-950/10 relative pb-36">
+
+        <!-- TOAST NOTIFIKASI -->
+        <div id="toast-box" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all">
+            <div class="flex items-center gap-2.5">
+                <i id="toast-icon" class="fa-solid fa-circle-check text-base shrink-0"></i>
+                <span id="toast-msg">Notifikasi</span>
+            </div>
+            <button type="button" id="toast-close" class="text-base opacity-70 hover:opacity-100 leading-none">&times;</button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: BERANDA                                           -->
+        <!-- ========================================================= -->
+        <section id="view-beranda" class="view-section">
+            <header class="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/25 shrink-0">
+                        <i class="fa-solid fa-mosque text-lg"></i>
+                    </div>
+                    <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">Beranda</h1>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="refreshAllData(true)" title="Muat Ulang Data" class="w-9 h-9 rounded-full bg-white/90 border border-slate-200 text-emerald-700 hover:bg-emerald-50 flex items-center justify-center shadow-sm transition-all">
+                        <i id="top-refresh-icon" class="fa-solid fa-rotate-right text-xs"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('gabungan')" class="inline-flex items-center gap-1.5 bg-white/95 hover:bg-emerald-50 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-full border border-slate-200/90 shadow-sm transition-all">
+                        <span>5 Masjid</span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-emerald-600"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- PROFIL MASJID -->
+            <div class="px-4 pt-2 pb-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-14 h-14 rounded-full bg-gradient-to-b from-amber-50 to-emerald-50 border-2 border-white shadow-md flex items-center justify-center shrink-0 relative">
+                        <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M32 10C24 16 21 23 21 30H43C43 23 40 16 32 10Z" fill="#059669"/>
+                            <path d="M32 6C30.8 7.2 30.8 8.8 32 10C33.2 8.8 33.2 7.2 32 6Z" fill="#eab308"/>
+                            <rect x="17" y="30" width="30" height="22" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+                            <path d="M27 52V41C27 38.2 29.2 36 32 36C34.8 36 37 38.2 37 41V52H27Z" fill="#047857"/>
+                            <rect x="10" y="26" width="7" height="26" rx="1.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                            <rect x="47" y="26" width="7" height="26" rx="1.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                            <path d="M13.5 20L10 26H17L13.5 20Z" fill="#0d9488"/>
+                            <path d="M50.5 20L47 26H54L50.5 20Z" fill="#0d9488"/>
+                        </svg>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-emerald-600 text-white text-[9px] flex items-center justify-center border-2 border-white">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-emerald-700 leading-tight">Marhaban Ya Ramadhan</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">Masjid Al-Marhamah</h2>
+                        <p class="text-[11px] text-slate-500 font-medium truncate">Perum Candi Gebang Permai, Ngemplak</p>
+                    </div>
+                </div>
+
+                <button type="button" onclick="navigateTo('zis')" class="badge-1448 w-14 h-14 rounded-full shrink-0 transition-transform active:scale-95" title="Laporan ZIS 1448 H">
+                    <div class="badge-1448-inner w-full h-full rounded-full flex flex-col items-center justify-center text-center">
+                        <i class="fa-solid fa-moon text-amber-300 text-sm leading-none"></i>
+                        <span class="text-[9px] font-extrabold text-amber-200 tracking-tight mt-0.5">1448 H</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- PENCARIAN CEPAT -->
+            <div class="px-4 pb-4 relative">
+                <div class="relative">
+                    <input type="text" id="global-search" placeholder="Cari penceramah, imam, judul kultum, QRIS, agenda..." autocomplete="off"
+                        class="w-full bg-white/95 border border-slate-200/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 rounded-2xl pl-4 pr-11 py-3 text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 shadow-sm focus:outline-none transition-all">
+                    <button type="button" id="btn-clear-search" class="hidden absolute right-10 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+                <div id="search-results-box" class="hidden mt-2 bg-white rounded-2xl border border-emerald-200 shadow-xl overflow-hidden divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
+            </div>
+
+            <!-- KARTU MENU UTAMA -->
+            <div class="px-4">
+                <div class="main-menu-card rounded-3xl overflow-hidden">
+                    <div class="strip-gradient px-4 py-2.5 flex items-center justify-between gap-2 text-white">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fa-solid fa-moon text-amber-300 text-xs animate-pulse shrink-0"></i>
+                            <span class="text-[11px] sm:text-xs font-bold tracking-wide truncate">Menuju 1 Ramadhan 1448 H</span>
+                        </div>
+                        <div id="home-countdown-pill" class="bg-emerald-950/35 border border-white/25 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold font-mono tracking-tight whitespace-nowrap text-amber-200">
+                            00h 00j 00m 00d
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 grid grid-cols-3 gap-x-2 gap-y-5 text-center">
+                        <button type="button" onclick="openJadwalTab('kultum')" class="menu-tile flex flex-col items-center gap-2 group">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center shadow-sm group-hover:bg-amber-100 transition-colors">
+                                <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
+                                    <circle cx="24" cy="15" r="7" fill="#fbbf24"/>
+                                    <path d="M8 31C13 28 19 28 24 31C29 28 35 28 40 31V39C35 36 29 36 24 39C19 36 13 36 8 39V31Z" fill="#059669" stroke="#064e3b" stroke-width="1.8" stroke-linejoin="round"/>
+                                    <path d="M24 31V39" stroke="#fef3c7" stroke-width="1.8"/>
+                                    <path d="M16 25L24 21L32 25" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-bold text-slate-700 leading-tight">Kultum & Imam</span>
+                        </button>
+
+                        <button type="button" onclick="openJadwalTab('agenda')" class="menu-tile flex flex-col items-center gap-2 group">
+                            <div class="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-200/80 flex items-center justify-center shadow-sm group-hover:bg-teal-100 transition-colors">
+                                <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
+                                    <rect x="8" y="12" width="32" height="28" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+                                    <path d="M8 17C8 14.2 10.2 12 13 12H35C37.8 12 40 14.2 40 17V21H8V17Z" fill="#0d9488"/>
+                                    <path d="M16 8V14M32 8V14" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/>
+                                    <circle cx="17" cy="28" r="2" fill="#14b8a6"/>
+                                    <circle cx="24" cy="28" r="2" fill="#14b8a6"/>
+                                    <circle cx="31" cy="28" r="2" fill="#f59e0b"/>
+                                    <circle cx="17" cy="34" r="2" fill="#14b8a6"/>
+                                    <circle cx="24" cy="34" r="2" fill="#f59e0b"/>
+                                    <circle cx="33" cy="35" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>
+                                    <path d="M33 32.5A2.8 2.8 0 1 0 35.5 36.2A2.2 2.2 0 1 1 33 32.5Z" fill="#ffffff"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-bold text-slate-700 leading-tight">Agenda Ramadhan</span>
+                        </button>
+
+                        <button type="button" onclick="navigateTo('zis')" class="menu-tile flex flex-col items-center gap-2 group">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shadow-sm group-hover:bg-emerald-100 transition-colors">
+                                <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
+                                    <rect x="10" y="9" width="22" height="29" rx="3" fill="#e0f2fe" stroke="#047857" stroke-width="2"/>
+                                    <path d="M15 17H27M15 22H25M15 27H22" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+                                    <ellipse cx="33" cy="34" rx="7" ry="3" fill="#eab308" stroke="#92400e" stroke-width="1.5"/>
+                                    <ellipse cx="33" cy="30" rx="7" ry="3" fill="#facc15" stroke="#92400e" stroke-width="1.5"/>
+                                    <ellipse cx="33" cy="26" rx="7" ry="3" fill="#fde047" stroke="#92400e" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-bold text-slate-700 leading-tight">Laporan ZIS</span>
+                        </button>
+
+                        <button type="button" onclick="navigateTo('infak')" class="menu-tile flex flex-col items-center gap-2 group">
+                            <div class="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center justify-center shadow-sm group-hover:bg-orange-100 transition-colors">
+                                <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
+                                    <rect x="10" y="20" width="28" height="20" rx="4" fill="#fb923c" stroke="#9a3412" stroke-width="2"/>
+                                    <path d="M10 26H38" stroke="#fed7aa" stroke-width="2"/>
+                                    <rect x="18" y="21.5" width="12" height="2.5" rx="1.2" fill="#7c2d12"/>
+                                    <circle cx="24" cy="14" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.8"/>
+                                    <path d="M24 36.2L20.8 33.3C19.6 32.2 19.6 30.5 20.8 29.5C21.8 28.7 23.2 28.9 24 29.9C24.8 28.9 26.2 28.7 27.2 29.5C28.4 30.5 28.4 32.2 27.2 33.3L24 36.2Z" fill="#fff7ed"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-bold text-slate-700 leading-tight">Infak Harian</span>
+                        </button>
+
+                        <button type="button" onclick="navigateTo('galeri')" class="menu-tile flex flex-col items-center gap-2 group">
+                            <div class="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-200/80 flex items-center justify-center shadow-sm group-hover:bg-sky-100 transition-colors">
+                                <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
+                                    <rect x="8" y="13" width="32" height="24" rx="4" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+                                    <circle cx="17" cy="21" r="3" fill="#facc15"/>
+                                    <path d="M10 34L19 25L26 31L31 26L38 34H10Z" fill="#10b981"/>
+                                    <path d="M26 23L31 18L36 23" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-bold text-slate-700 leading-tight">Galeri Foto</span>
+                        </button>
+
+                        <button type="button" onclick="navigateTo('gabungan')" class="menu-tile flex flex-col items-center gap-2 group">
+                            <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-200/80 flex items-center justify-center shadow-sm group-hover:bg-indigo-100 transition-colors">
+                                <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
+                                    <path d="M24 10C19 14 17 19 17 24H31C31 19 29 14 24 10Z" fill="#059669"/>
+                                    <path d="M12 18C9 20.5 8 23.5 8 27H17C17 23.5 15 20.5 12 18Z" fill="#f59e0b"/>
+                                    <path d="M36 18C33 20.5 31 23.5 31 27H40C40 23.5 39 20.5 36 18Z" fill="#0ea5e9"/>
+                                    <rect x="8" y="27" width="32" height="12" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+                                    <path d="M21 39V32C21 30.3 22.3 29 24 29C25.7 29 27 30.3 27 32V39" fill="#059669"/>
+                                    <circle cx="13" cy="33" r="1.8" fill="#f59e0b"/>
+                                    <circle cx="35" cy="33" r="1.8" fill="#0ea5e9"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-bold text-slate-700 leading-tight">Gabungan 5 Masjid</span>
+                        </button>
+                    </div>
+
+                    <div class="border-t border-slate-100 px-4 sm:px-5 py-3.5 bg-slate-50/60">
+                        <button type="button" onclick="navigateTo('zis')" class="w-full flex items-center justify-between text-left group">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-800 group-hover:text-emerald-700 transition-colors">Ringkasan ZIS & Infak</h3>
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] font-semibold">
+                                    <span class="text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">Beras: <strong id="home-sum-beras">0 Kg</strong></span>
+                                    <span class="text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full">ZIS: <strong id="home-sum-zis">Rp 0</strong></span>
+                                    <span class="text-teal-700 bg-teal-100/80 px-2 py-0.5 rounded-full">Infak Harian: <strong id="home-sum-infak">Rp 0</strong></span>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-emerald-600 transition-colors ml-2"></i>
+                        </button>
+                        <div class="mt-2.5 flex items-center gap-2 text-[11px] text-slate-500">
+                            <span class="w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-info"></i>
+                            </span>
+                            <span class="truncate">Update terakhir: <strong id="home-last-update" class="text-slate-700">Memuat data...</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GALERI & INFORMASI (AUTO-SLIDE + KEN BURNS + INDIKATOR TITIK) -->
+            <div class="px-4 pt-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-extrabold text-slate-800">Galeri & Informasi Ramadhan</h3>
+                    <button type="button" onclick="navigateTo('galeri')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat semua</button>
+                </div>
+
+                <div id="home-carousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory scroll-smooth">
+                    <button type="button" onclick="navigateTo('gabungan')" class="carousel-slide snap-start shrink-0 w-[86%] sm:w-[78%] h-40 rounded-2xl overflow-hidden relative text-left shadow-md border border-emerald-200 bg-emerald-950 group">
+                        <img src="https://images.unsplash.com/photo-1564769625905-50e93615e769?q=80&w=900&auto=format&fit=crop" alt="Sholat Idul Fitri" class="ken-burns-img w-full h-full object-cover" onerror="this.style.display='none'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/95 via-emerald-950/55 to-emerald-900/20 p-4 flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase shadow-sm">Panitia 5 Masjid</span>
+                                <span id="home-ied-cd-mini" class="bg-black/45 backdrop-blur-sm text-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Hisab & Rukyah</span>
+                            </div>
+                            <div>
+                                <p class="text-white font-extrabold text-sm leading-snug">Sholat Idul Fitri 1448 H (KHGT & Kemenag)</p>
+                                <p class="text-emerald-200 text-[11px] mt-0.5 flex items-center gap-1">
+                                    <span>Jadwal 2 versi, khatib, kas Ied & rekap 5 masjid</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                </p>
+                            </div>
+                        </div>
+                    </button>
+                    <div id="home-gallery-preview" class="contents"></div>
+                </div>
+
+                <!-- Indikator Titik Carousel -->
+                <div id="home-carousel-dots" class="flex items-center justify-center gap-1.5 mt-2" aria-label="Indikator Galeri"></div>
+            </div>
+
+            <footer class="px-4 pt-6 pb-6 text-center space-y-2.5">
+                <div class="inline-flex items-center gap-3 text-[11px] text-slate-500">
+                    <button type="button" onclick="sharePortal()" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-emerald-400 text-emerald-700 font-bold px-3.5 py-2 rounded-full shadow-sm">
+                        <i class="fa-brands fa-whatsapp text-sm text-emerald-600"></i>
+                        <span>Bagikan ke WA</span>
+                    </button>
+                    <a href="https://github.com/fatchurohman/ramadhan1447h-almarhamah" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 font-semibold px-3.5 py-2 rounded-full shadow-sm">
+                        <i class="fa-brands fa-github"></i>
+                        <span>GitHub</span>
+                    </a>
+                </div>
+                <p class="text-[11px] text-slate-400 font-medium">
+                    © 1448 H / 2027 M Panitia Ramadhan Masjid Al-Marhamah • Candi Gebang Permai
+                </p>
+            </footer>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: JADWAL (TABEL RINGKAS 3 KOLOM KULTUM & IMAM)      -->
+        <!-- ========================================================= -->
+        <section id="view-jadwal" class="view-section hidden">
+            <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('beranda')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800 leading-tight">Jadwal Ramadhan</h2>
+                        <p class="text-[11px] text-slate-500">Masjid Al-Marhamah 1448 H</p>
+                    </div>
+                </div>
+                <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">1448 H</span>
+            </div>
+
+            <div class="px-4 pt-4">
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-2xl">
+                    <button type="button" id="subtab-btn-kultum" onclick="openJadwalTab('kultum')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-emerald-700 shadow-sm">
+                        <i class="fa-solid fa-microphone-lines mr-1"></i> Kultum & Imam
+                    </button>
+                    <button type="button" id="subtab-btn-agenda" onclick="openJadwalTab('agenda')" class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600">
+                        <i class="fa-solid fa-calendar-days mr-1"></i> Agenda Kegiatan
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABEL RINGKAS 3 KOLOM: TANGGAL | KULTUM SUBUH | IMAM -->
+            <div id="subpanel-kultum" class="px-4 pt-4 space-y-3">
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-3.5 py-3 bg-emerald-50/80 border-b border-emerald-100 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-emerald-900">Jadwal Kultum Subuh & Imam Sholat</span>
+                            <span id="kultum-count" class="text-[10px] font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0">0 jadwal</span>
+                        </div>
+                        <p class="text-[10px] text-emerald-700/90 font-medium">
+                            <i class="fa-solid fa-circle-info mr-1"></i>Imam bertugas untuk Sholat Maghrib, Isya', Tarawih & Subuh
+                        </p>
+                    </div>
+                    <table class="w-full text-left text-xs table-fixed">
+                        <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-2.5 w-[27%]">Tanggal</th>
+                                <th class="py-2.5 px-2 w-[45%]">Kultum Subuh</th>
+                                <th class="py-2.5 px-2.5 w-[28%]">Imam</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kultum-tbody" class="divide-y divide-slate-100">
+                            <tr><td colspan="3" class="py-8 text-center text-slate-400">⏳ Memuat jadwal kultum & imam...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="subpanel-agenda" class="hidden px-4 pt-4 space-y-3">
+                <div id="agenda-container" class="space-y-3">
+                    <div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-xs border border-slate-200">⏳ Memuat agenda kegiatan...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: LAPORAN ZIS & FIDYAH AL-MARHAMAH                  -->
+        <!-- ========================================================= -->
+        <section id="view-zis" class="view-section hidden">
+            <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('beranda')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800 leading-tight">Laporan ZIS & Fidyah</h2>
+                        <p class="text-[11px] text-slate-500">Pengelolaan Amil Zakat Masjid Al-Marhamah</p>
+                    </div>
+                </div>
+                <button type="button" onclick="refreshAllData(true)" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Update
+                </button>
+            </div>
+
+            <div class="px-4 pt-4 space-y-4">
+                <div class="strip-gradient rounded-3xl p-5 text-white shadow-lg shadow-emerald-600/20">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-emerald-100">Total Dana ZIS & Fidyah (Uang)</span>
+                        <span class="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">Al-Marhamah</span>
+                    </div>
+                    <p id="zis-total-uang" class="text-2xl sm:text-3xl font-extrabold text-amber-200 mt-1 tracking-tight">Rp 0</p>
+                    <div class="mt-3 pt-3 border-t border-white/20 flex items-center justify-between text-[11px] text-emerald-100">
+                        <span>Beras Fitrah: <strong id="zis-banner-beras" class="text-white">0 Kg</strong></span>
+                        <span id="zis-last-update" class="opacity-90 truncate ml-2">-</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-2.5">
+                            <i class="fa-solid fa-wheat-awn"></i>
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">Zakat Fitrah (Beras)</p>
+                        <p id="zis-fitrah-beras" class="text-lg font-extrabold text-slate-900 mt-0.5">0 Kg</p>
+                        <span class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full inline-block mt-1 font-semibold">Beras Jamaah</span>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-2.5">
+                            <i class="fa-solid fa-sack-dollar"></i>
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">Zakat Fitrah (Uang)</p>
+                        <p id="zis-fitrah-uang" class="text-lg font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+                        <span class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full inline-block mt-1 font-semibold">Konversi Uang</span>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg mb-2.5">
+                            <i class="fa-solid fa-vault"></i>
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">Zakat Maal</p>
+                        <p id="zis-maal" class="text-lg font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+                        <span class="text-[10px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full inline-block mt-1 font-semibold">Harta / Tabungan</span>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-2.5">
+                            <i class="fa-solid fa-hand-holding-heart"></i>
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">Fidyah</p>
+                        <p id="zis-fidyah" class="text-lg font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+                        <span class="text-[10px] text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full inline-block mt-1 font-semibold">Utang Puasa</span>
+                    </div>
+
+                    <div class="col-span-2 bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-box-open"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-500 uppercase">Infak & Shodaqoh Umum</p>
+                                <p id="zis-infak-umum" class="text-xl font-extrabold text-slate-900">Rp 0</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full font-bold shrink-0">Sedekah Umum</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="navigateTo('gabungan')" class="w-full bg-white hover:bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between shadow-sm transition-colors">
+                    <div class="flex items-center gap-3 text-left">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <i class="fa-solid fa-users-rays"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-800">Rekap ZIS Gabungan 5 Masjid</p>
+                            <p class="text-[11px] text-slate-500">Lihat perolehan tingkat wilayah Jetis-Krajan</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-emerald-600"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: INFAK HARIAN (TARAWIH, SUBUH & QRIS)              -->
+        <!-- ========================================================= -->
+        <section id="view-infak" class="view-section hidden">
+            <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('beranda')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800 leading-tight">Infak Harian Ramadhan</h2>
+                        <p class="text-[11px] text-slate-500">Kotak Amal Tarawih, Subuh & Scan QRIS</p>
+                    </div>
+                </div>
+                <button type="button" onclick="refreshAllData(true)" class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Update
+                </button>
+            </div>
+
+            <div class="px-4 pt-4 space-y-4">
+                <div class="space-y-2.5">
+                    <div class="strip-gradient rounded-3xl p-4 text-white shadow-md">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold text-emerald-100">Total Akumulasi Infak Harian</p>
+                            <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">Tunai + QRIS</span>
+                        </div>
+                        <p id="total-gabungan-harian" class="text-2xl font-extrabold text-amber-200 mt-0.5">Rp 0</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase">Tarawih</p>
+                            <p id="total-tarawih" class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5 truncate">Rp 0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase">Subuh</p>
+                            <p id="total-subuh" class="text-xs sm:text-sm font-extrabold text-teal-700 mt-0.5 truncate">Rp 0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 border border-sky-200 shadow-sm">
+                            <p class="text-[10px] font-bold text-sky-700 uppercase"><i class="fa-solid fa-qrcode mr-1"></i>QRIS</p>
+                            <p id="total-qris" class="text-xs sm:text-sm font-extrabold text-sky-700 mt-0.5 truncate">Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 text-[10px] uppercase font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-3 whitespace-nowrap">Tanggal</th>
+                                    <th class="py-3 px-2 text-right whitespace-nowrap">Tarawih</th>
+                                    <th class="py-3 px-2 text-right whitespace-nowrap">Subuh</th>
+                                    <th class="py-3 px-2 text-right text-sky-700 whitespace-nowrap">QRIS</th>
+                                    <th class="py-3 px-3 text-right text-emerald-700 whitespace-nowrap">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="infak-harian-tbody" class="divide-y divide-slate-100">
+                                <tr><td colspan="5" class="py-8 text-center text-slate-400">⏳ Memuat data infak harian...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 5: GALERI FOTO                                       -->
+        <!-- ========================================================= -->
+        <section id="view-galeri" class="view-section hidden">
+            <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('beranda')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800 leading-tight">Galeri Kegiatan Ramadhan</h2>
+                        <p class="text-[11px] text-slate-500">Dokumentasi Ibadah Masjid Al-Marhamah</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 pt-4">
+                <div id="galeri-container" class="grid grid-cols-2 gap-3">
+                    <div class="col-span-2 py-8 text-center text-slate-400 text-xs">⏳ Memuat galeri...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 6: GABUNGAN 5 MASJID (2 VERSI SHOLAT IDUL FITRI)     -->
+        <!-- ========================================================= -->
+        <section id="view-gabungan" class="view-section hidden">
+            <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('beranda')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800 leading-tight">Gabungan 5 Masjid</h2>
+                        <p class="text-[11px] text-slate-500">Idul Fitri 1448 H • Jetis-Krajan, Wedomartani</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openAdminTab('gabungan')" class="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-full">
+                    <i class="fa-solid fa-lock mr-1"></i> Admin 5 Masjid
+                </button>
+            </div>
+
+            <div class="px-4 pt-4 space-y-5">
+                <div class="strip-gabungan rounded-3xl p-5 text-white shadow-lg shadow-blue-900/20">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+                            <i class="fa-solid fa-mosque"></i>
+                            <span id="ied-cd-title">Idul Fitri Versi Hisab (KHGT)</span>
+                        </div>
+                        <div class="inline-flex bg-black/25 p-0.5 rounded-full text-[10px] font-bold">
+                            <button type="button" id="cd-toggle-khgt" onclick="switchIedCountdown('khgt')" class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 transition-all">Hisab (KHGT)</button>
+                            <button type="button" id="cd-toggle-kemenag" onclick="switchIedCountdown('kemenag')" class="px-2.5 py-1 rounded-full text-blue-100 transition-all">Rukyah (Kemenag)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2 mt-3.5 text-center">
+                        <div class="bg-slate-950/35 border border-white/20 rounded-2xl py-2.5">
+                            <span id="ied-cd-days" class="text-xl font-extrabold font-mono text-amber-200 block leading-none">00</span>
+                            <span class="text-[9px] uppercase tracking-wider text-blue-100 mt-1 block font-bold">Hari</span>
+                        </div>
+                        <div class="bg-slate-950/35 border border-white/20 rounded-2xl py-2.5">
+                            <span id="ied-cd-hours" class="text-xl font-extrabold font-mono text-amber-200 block leading-none">00</span>
+                            <span class="text-[9px] uppercase tracking-wider text-blue-100 mt-1 block font-bold">Jam</span>
+                        </div>
+                        <div class="bg-slate-950/35 border border-white/20 rounded-2xl py-2.5">
+                            <span id="ied-cd-minutes" class="text-xl font-extrabold font-mono text-amber-200 block leading-none">00</span>
+                            <span class="text-[9px] uppercase tracking-wider text-blue-100 mt-1 block font-bold">Menit</span>
+                        </div>
+                        <div class="bg-slate-950/35 border border-white/20 rounded-2xl py-2.5">
+                            <span id="ied-cd-seconds" class="text-xl font-extrabold font-mono text-amber-200 block leading-none">00</span>
+                            <span class="text-[9px] uppercase tracking-wider text-blue-100 mt-1 block font-bold">Detik</span>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-blue-100/95 mt-3 text-center">
+                        Sinergi 5 Masjid: Al-Marhamah • Al-Muttaqin • Al-Hidayah • Baitul Makmur • Nurul Jariyah
+                    </p>
+                </div>
+
+                <!-- 2 KARTU PELAKSANAAN SHOLAT IDUL FITRI -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2 px-1">
+                        <i class="fa-solid fa-calendar-check text-emerald-600"></i>
+                        <span>Jadwal Sholat Idul Fitri 1448 H (2 Versi)</span>
+                    </h3>
+
+                    <div class="bg-white rounded-3xl border-2 border-emerald-200 shadow-sm overflow-hidden">
+                        <div class="bg-emerald-50 px-4 py-2.5 border-b border-emerald-200 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold flex items-center justify-center">1</span>
+                                <span class="text-xs font-extrabold text-emerald-900">Versi Hisab (KHGT)</span>
+                            </div>
+                            <span class="text-[10px] font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">Hisab</span>
+                        </div>
+                        <div class="p-4 space-y-2.5 text-xs">
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-calendar-days text-emerald-600 mt-0.5 w-4 text-center"></i>
+                                <div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Hari, Tanggal & Waktu</p>
+                                    <p id="gab-khgt-tanggal" class="font-bold text-slate-800">-</p>
+                                    <p id="gab-khgt-waktu" class="text-emerald-700 font-semibold mt-0.5">-</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-location-dot text-rose-500 mt-0.5 w-4 text-center"></i>
+                                <div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Lokasi Pelaksanaan</p>
+                                    <p id="gab-khgt-lokasi" class="font-bold text-slate-800 leading-relaxed">-</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-100">
+                                    <p class="text-[10px] font-bold text-amber-700 uppercase">Khatib</p>
+                                    <p id="gab-khgt-khatib" class="font-bold text-slate-800 mt-0.5">-</p>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-100">
+                                    <p class="text-[10px] font-bold text-emerald-700 uppercase">Imam</p>
+                                    <p id="gab-khgt-imam" class="font-bold text-slate-800 mt-0.5">-</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border-2 border-blue-200 shadow-sm overflow-hidden">
+                        <div class="bg-blue-50 px-4 py-2.5 border-b border-blue-200 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-[10px] font-extrabold flex items-center justify-center">2</span>
+                                <span class="text-xs font-extrabold text-blue-900">Versi Rukyah (Kemenag)</span>
+                            </div>
+                            <span class="text-[10px] font-bold bg-blue-600 text-white px-2.5 py-0.5 rounded-full">Rukyah</span>
+                        </div>
+                        <div class="p-4 space-y-2.5 text-xs">
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-calendar-days text-blue-600 mt-0.5 w-4 text-center"></i>
+                                <div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Hari, Tanggal & Waktu</p>
+                                    <p id="gab-kemenag-tanggal" class="font-bold text-slate-800">-</p>
+                                    <p id="gab-kemenag-waktu" class="text-blue-700 font-semibold mt-0.5">-</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-location-dot text-rose-500 mt-0.5 w-4 text-center"></i>
+                                <div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Lokasi Pelaksanaan</p>
+                                    <p id="gab-kemenag-lokasi" class="font-bold text-slate-800 leading-relaxed">-</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-100">
+                                    <p class="text-[10px] font-bold text-amber-700 uppercase">Khatib</p>
+                                    <p id="gab-kemenag-khatib" class="font-bold text-slate-800 mt-0.5">-</p>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-blue-50/80 border border-blue-100">
+                                    <p class="text-[10px] font-bold text-blue-700 uppercase">Imam</p>
+                                    <p id="gab-kemenag-imam" class="font-bold text-slate-800 mt-0.5">-</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laporan Kas Sholat Idul Fitri -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-200/90 shadow-sm space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-wallet text-emerald-600"></i>
+                        <span>Laporan Kas Sholat Idul Fitri</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase">Infak Sholat Ied</p>
+                            <p id="gab-ied-infak" class="text-sm font-extrabold text-slate-900 mt-1">Rp 0</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase">Biaya Operasional</p>
+                            <p id="gab-ied-operasional" class="text-sm font-extrabold text-amber-700 mt-1">Rp 0</p>
+                        </div>
+                        <div class="col-span-2 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-emerald-800 uppercase">Saldo Bersih Kas Ied</span>
+                            <span id="gab-ied-saldo" class="text-base font-extrabold text-emerald-700">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rekapitulasi ZIS 5 Masjid -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2 px-1">
+                        <i class="fa-solid fa-chart-column text-emerald-600"></i>
+                        <span>Rekapitulasi ZIS 5 Masjid</span>
+                    </h3>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200 text-center shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Total Beras</p>
+                            <p id="gab-sum-beras" class="text-sm font-extrabold text-emerald-700 mt-1">0 Kg</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200 text-center shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Total Uang</p>
+                            <p id="gab-sum-uang" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-1">Rp 0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200 text-center shadow-sm">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Mustahik</p>
+                            <p id="gab-sum-mustahik" class="text-sm font-extrabold text-teal-700 mt-1">0 Jiwa</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-emerald-50 text-emerald-800 text-[10px] uppercase font-extrabold border-b border-emerald-200">
+                                    <tr>
+                                        <th class="py-3 px-3 min-w-[160px]">Masjid</th>
+                                        <th class="py-3 px-2.5 text-right">Beras</th>
+                                        <th class="py-3 px-2.5 text-right">Fitrah Uang</th>
+                                        <th class="py-3 px-2.5 text-right">Maal</th>
+                                        <th class="py-3 px-2.5 text-right">Fidyah</th>
+                                        <th class="py-3 px-2.5 text-right">Infak</th>
+                                        <th class="py-3 px-3 text-right">Mustahik</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gab-rekap-tbody" class="divide-y divide-slate-100">
+                                    <tr><td colspan="7" class="py-8 text-center text-slate-400">⏳ Memuat data 5 masjid...</td></tr>
+                                </tbody>
+                                <tfoot class="bg-emerald-900 text-white font-bold text-[11px]">
+                                    <tr>
+                                        <td class="py-3 px-3 uppercase">TOTAL 5 MASJID</td>
+                                        <td id="gab-foot-beras" class="py-3 px-2.5 text-right text-amber-300 font-mono">0 Kg</td>
+                                        <td id="gab-foot-fitrah-uang" class="py-3 px-2.5 text-right font-mono">Rp 0</td>
+                                        <td id="gab-foot-maal" class="py-3 px-2.5 text-right font-mono">Rp 0</td>
+                                        <td id="gab-foot-fidyah" class="py-3 px-2.5 text-right font-mono">Rp 0</td>
+                                        <td id="gab-foot-infak" class="py-3 px-2.5 text-right font-mono">Rp 0</td>
+                                        <td id="gab-foot-mustahik" class="py-3 px-3 text-right text-emerald-300 font-mono">0 Jiwa</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+<!-- === AKHIR BAGIAN 1 (PASTE BAGIAN 2 TEPAT DI BAWAH BARIS INI) === -->
+              <!-- ========================================================= -->
+        <!-- VIEW 7: PANEL ADMIN TERPADU (GERBANG 4 PERAN + KUNCI PIN) -->
+        <!-- ========================================================= -->
+        <section id="view-admin" class="view-section hidden">
+            <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('beranda')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800 leading-tight">Panel Admin Panitia</h2>
+                        <p class="text-[11px] text-slate-500">Update: <span id="admin-last-update" class="font-semibold text-emerald-700">-</span></p>
+                    </div>
+                </div>
+                <button type="button" onclick="refreshAllData(true)" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
+                </button>
+            </div>
+
+            <div class="px-4 pt-4 space-y-4">
+
+                <!-- LANGKAH 1: GERBANG PILIH 4 PERAN ADMIN -->
+                <div id="admin-gate" class="space-y-3">
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center space-y-1">
+                        <p class="text-xs font-extrabold text-emerald-700 uppercase tracking-wider">Pilih Panel Sesuai Tugas Anda</p>
+                        <p class="text-xs text-slate-500">Setiap bidang memiliki PIN sendiri agar pengisian fokus dan tidak tertukar.</p>
+                    </div>
+
+                    <!-- 1. ADMIN ZIS AL-MARHAMAH -->
+                    <button type="button" onclick="openAdminTab('zis')" class="w-full text-left bg-white hover:bg-emerald-50/70 rounded-3xl p-4 border-2 border-emerald-300 shadow-sm transition-all active:scale-[0.99] space-y-2.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl strip-gradient text-white flex items-center justify-center text-lg shadow-md shrink-0">
+                                    <i class="fa-solid fa-hand-holding-heart"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full uppercase">Amil Zakat</span>
+                                        <span id="gate-status-zis" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">Admin ZIS Al-Marhamah</h3>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-emerald-600 text-base shrink-0"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                            Khusus input <strong>Zakat Fitrah (Beras & Uang)</strong>, <strong>Zakat Maal</strong>, <strong>Fidyah</strong>, dan <strong>Infak Umum</strong>.
+                        </p>
+                    </button>
+
+                    <!-- 2. ADMIN INFAK HARIAN -->
+                    <button type="button" onclick="openAdminTab('infak')" class="w-full text-left bg-white hover:bg-amber-50/70 rounded-3xl p-4 border-2 border-amber-300 shadow-sm transition-all active:scale-[0.99] space-y-2.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl strip-infak text-white flex items-center justify-center text-lg shadow-md shrink-0">
+                                    <i class="fa-solid fa-coins"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full uppercase">Kotak Amal & QRIS</span>
+                                        <span id="gate-status-infak" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">Admin Infak Harian</h3>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-amber-600 text-base shrink-0"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                            Khusus input harian <strong>Infak Tarawih</strong>, <strong>Infak Subuh</strong>, dan <strong>Infak QRIS</strong>.
+                        </p>
+                    </button>
+
+                    <!-- 3. ADMIN KULTUM, AGENDA & GALERI -->
+                    <button type="button" onclick="openAdminTab('umum')" class="w-full text-left bg-white hover:bg-teal-50/70 rounded-3xl p-4 border-2 border-teal-300 shadow-sm transition-all active:scale-[0.99] space-y-2.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl strip-umum text-white flex items-center justify-center text-lg shadow-md shrink-0">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-[10px] font-extrabold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full uppercase">Jadwal & Dokumentasi</span>
+                                        <span id="gate-status-umum" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">Admin Kultum, Agenda & Galeri</h3>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-teal-600 text-base shrink-0"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                            Khusus input <strong>Jadwal Kultum Subuh & Imam</strong>, <strong>Agenda Ramadhan</strong>, dan <strong>Galeri Foto</strong>.
+                        </p>
+                    </button>
+
+                    <!-- 4. ADMIN GABUNGAN 5 MASJID -->
+                    <button type="button" onclick="openAdminTab('gabungan')" class="w-full text-left bg-white hover:bg-blue-50/70 rounded-3xl p-4 border-2 border-blue-300 shadow-sm transition-all active:scale-[0.99] space-y-2.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl strip-gabungan text-white flex items-center justify-center text-lg shadow-md shrink-0">
+                                    <i class="fa-solid fa-users-rays"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-[10px] font-extrabold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full uppercase">Takmir Wilayah</span>
+                                        <span id="gate-status-gabungan" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">Admin Gabungan 5 Masjid</h3>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-blue-600 text-base shrink-0"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                            Khusus entri <strong>Rekap ZIS 5 Masjid</strong> serta jadwal, lokasi, khatib, imam & kas <strong>Sholat Idul Fitri (KHGT & Kemenag)</strong>.
+                        </p>
+                    </button>
+                </div>
+
+                <!-- LANGKAH 2: LAYAR KUNCI PIN (FORM TERSEMBUNYI SEBELUM PIN BENAR) -->
+                <div id="admin-pin-lock" class="hidden">
+                    <div id="pin-lock-card" class="bg-white rounded-3xl border-2 border-emerald-200 shadow-lg overflow-hidden">
+                        <div id="pin-lock-header" class="strip-gradient p-5 text-white text-center space-y-2">
+                            <div class="w-14 h-14 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-2xl mx-auto shadow">
+                                <i id="pin-lock-icon" class="fa-solid fa-shield-halved text-amber-200"></i>
+                            </div>
+                            <div>
+                                <p id="pin-lock-role-label" class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-100">Verifikasi Akses</p>
+                                <h3 id="pin-lock-title" class="text-base font-extrabold mt-0.5">Login Admin Panitia</h3>
+                            </div>
+                        </div>
+
+                        <div class="p-5 space-y-4">
+                            <p id="pin-lock-desc" class="text-xs text-slate-600 text-center leading-relaxed">
+                                Masukkan PIN terlebih dahulu untuk membuka kolom pengisian data.
+                            </p>
+
+                            <div id="pin-lock-error" class="hidden bg-rose-50 border border-rose-300 text-rose-800 rounded-2xl p-3 text-xs font-semibold flex items-start gap-2.5">
+                                <i class="fa-solid fa-triangle-exclamation text-rose-600 text-sm mt-0.5 shrink-0"></i>
+                                <span id="pin-lock-error-text">PIN yang Anda masukkan salah!</span>
+                            </div>
+
+                            <div class="relative">
+                                <input type="password" id="pin-lock-input" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Masukkan PIN..."
+                                    class="w-full bg-slate-50 border-2 border-slate-300 focus:border-emerald-500 focus:bg-white rounded-2xl pl-4 pr-12 py-3.5 text-center text-lg font-mono font-extrabold tracking-[0.2em] text-slate-800 focus:outline-none">
+                                <button type="button" id="btn-toggle-lock-pin" onclick="togglePinVisibility('pin-lock-input', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+
+                            <div class="space-y-2">
+                                <button type="button" id="btn-verify-pin" class="w-full py-3.5 rounded-2xl strip-gradient text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition-transform">
+                                    <i class="fa-solid fa-unlock-keyhole"></i>
+                                    <span>Verifikasi & Buka Panel</span>
+                                </button>
+                                <button type="button" onclick="openAdminTab('gate')" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-arrow-left"></i>
+                                    <span>Kembali Pilih Peran Admin</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- ADMIN 1: ZIS & FIDYAH AL-MARHAMAH (UNLOCKED)      -->
+                <!-- ================================================= -->
+                <div id="admin-panel-zis" class="hidden space-y-4">
+                    <div class="strip-gradient rounded-2xl p-3.5 text-white flex items-center justify-between gap-2 shadow-md">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i class="fa-solid fa-hand-holding-heart text-amber-300 text-lg shrink-0"></i>
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-bold text-emerald-100 uppercase tracking-wider">Terverifikasi • Aktif</p>
+                                <p class="text-sm font-extrabold truncate">Admin ZIS Al-Marhamah</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="lockAdminRole('zis')" class="bg-rose-500/80 hover:bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/20" title="Kunci & Keluar">
+                                <i class="fa-solid fa-lock"></i>
+                            </button>
+                            <button type="button" onclick="openAdminTab('gate')" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-white/25">
+                                Ganti
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-extrabold text-slate-800">Update ZIS & Fidyah Al-Marhamah</h4>
+                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                Cukup isi kolom yang ingin diperbarui. Kolom kosong tetap memakai angka tersimpan di server, dan otomatis dikosongkan setelah tersimpan.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-slate-700">Fitrah Beras (Kg)</label>
+                                    <span id="cur-zis-beras" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Tersimpan: 0 Kg</span>
+                                </div>
+                                <input type="text" inputmode="decimal" id="inp-zis-beras" data-format="decimal" placeholder="Ketik angka Kg..."
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-800 focus:bg-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-slate-700">Fitrah Uang (Rp)</label>
+                                    <span id="cur-zis-fitrah-uang" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Tersimpan: Rp 0</span>
+                                </div>
+                                <input type="text" inputmode="numeric" id="inp-zis-fitrah-uang" data-format="rupiah" placeholder="Contoh: 1.500.000"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-800 focus:bg-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-slate-700">Zakat Maal (Rp)</label>
+                                    <span id="cur-zis-maal" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Tersimpan: Rp 0</span>
+                                </div>
+                                <input type="text" inputmode="numeric" id="inp-zis-maal" data-format="rupiah" placeholder="Contoh: 2.000.000"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-800 focus:bg-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-slate-700">Fidyah (Rp)</label>
+                                    <span id="cur-zis-fidyah" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Tersimpan: Rp 0</span>
+                                </div>
+                                <input type="text" inputmode="numeric" id="inp-zis-fidyah" data-format="rupiah" placeholder="Contoh: 300.000"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-800 focus:bg-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-slate-700">Infak & Shodaqoh Umum (Rp)</label>
+                                    <span id="cur-zis-infak" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Tersimpan: Rp 0</span>
+                                </div>
+                                <input type="text" inputmode="numeric" id="inp-zis-infak" data-format="rupiah" placeholder="Contoh: 750.000"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-800 focus:bg-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-save-zis-alm" class="w-full py-3.5 rounded-xl strip-gradient text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Simpan Perubahan ZIS</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- ADMIN 2: INFAK HARIAN (TARAWIH, SUBUH & QRIS)     -->
+                <!-- ================================================= -->
+                <div id="admin-panel-infak" class="hidden space-y-4">
+                    <div class="strip-infak rounded-2xl p-3.5 text-white flex items-center justify-between gap-2 shadow-md">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i class="fa-solid fa-coins text-amber-100 text-lg shrink-0"></i>
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-bold text-amber-100 uppercase tracking-wider">Terverifikasi • Aktif</p>
+                                <p class="text-sm font-extrabold truncate">Admin Infak Harian</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="lockAdminRole('infak')" class="bg-rose-600/85 hover:bg-rose-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/20" title="Kunci & Keluar">
+                                <i class="fa-solid fa-lock"></i>
+                            </button>
+                            <button type="button" onclick="openAdminTab('gate')" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-white/25">
+                                Ganti
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-800">Entri Infak Harian (Tarawih, Subuh & QRIS)</h4>
+                                <p class="text-[11px] text-slate-500 leading-relaxed">
+                                    Otomatis urut mulai <strong>1 Ramadhan (8 Feb 2027)</strong>. Isi nominal Tarawih, Subuh, dan <strong>QRIS</strong>, lalu ketuk <strong>+ Hari</strong> di kanan tiap baris untuk hari berikutnya.
+                                </p>
+                            </div>
+                            <button type="button" id="btn-add-infak" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shrink-0 shadow-sm">
+                                <i class="fa-solid fa-plus mr-1"></i> Hari
+                            </button>
+                        </div>
+
+                        <div id="adm-infak-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <button type="button" id="btn-save-infak-alm" class="w-full py-3.5 rounded-xl strip-infak text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Simpan Semua Infak Harian</span>
+                    </button>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- ADMIN 3: KULTUM, IMAM, AGENDA & GALERI (UNLOCKED) -->
+                <!-- ================================================= -->
+                <div id="admin-panel-umum" class="hidden space-y-4">
+                    <div class="strip-umum rounded-2xl p-3.5 text-white flex items-center justify-between gap-2 shadow-md">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i class="fa-solid fa-calendar-days text-amber-200 text-lg shrink-0"></i>
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-bold text-teal-100 uppercase tracking-wider">Terverifikasi • Aktif</p>
+                                <p class="text-sm font-extrabold truncate">Admin Kultum, Agenda & Galeri</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="lockAdminRole('umum')" class="bg-rose-500/80 hover:bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/20" title="Kunci & Keluar">
+                                <i class="fa-solid fa-lock"></i>
+                            </button>
+                            <button type="button" onclick="openAdminTab('gate')" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-white/25">
+                                Ganti
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-800">Jadwal Kultum Subuh & Imam</h4>
+                                <p class="text-[11px] text-slate-500">Tanggal otomatis urut (mulai 8 Feb 2027). Imam merangkap Maghrib, Isya', Tarawih & Subuh. Ketuk <strong>+ Jadwal</strong> di kanan tiap baris.</p>
+                            </div>
+                            <button type="button" id="btn-add-kultum" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shrink-0 shadow-sm">
+                                <i class="fa-solid fa-plus mr-1"></i> Jadwal
+                            </button>
+                        </div>
+                        <div id="adm-kultum-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-800">Agenda Kegiatan Ramadhan</h4>
+                                <p class="text-[11px] text-slate-500">Rangkaian program jamaah</p>
+                            </div>
+                            <button type="button" id="btn-add-agenda" class="px-3 py-1.5 bg-teal-50 text-teal-700 border border-teal-200 rounded-xl text-xs font-bold shrink-0">
+                                <i class="fa-solid fa-plus mr-1"></i> Agenda
+                            </button>
+                        </div>
+                        <div id="adm-agenda-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-800">Galeri Foto (Folder img/)</h4>
+                                <p class="text-[11px] text-slate-500">Upload foto baru ke folder <code class="text-teal-700 font-bold">img/</code> di GitHub, lalu hapus baris lama & ketuk <strong>+ Foto</strong>.</p>
+                            </div>
+                            <button type="button" id="btn-add-galeri" class="px-3 py-1.5 bg-teal-50 text-teal-700 border border-teal-200 rounded-xl text-xs font-bold shrink-0">
+                                <i class="fa-solid fa-plus mr-1"></i> Foto
+                            </button>
+                        </div>
+                        <div id="adm-galeri-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <button type="button" id="btn-save-umum-alm" class="w-full py-3.5 rounded-xl strip-umum text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Simpan Kultum, Imam, Agenda & Galeri</span>
+                    </button>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- ADMIN 4: PANITIA GABUNGAN 5 MASJID (UNLOCKED)     -->
+                <!-- ================================================= -->
+                <div id="admin-panel-gabungan" class="hidden space-y-4">
+                    <div class="strip-gabungan rounded-2xl p-3.5 text-white flex items-center justify-between gap-2 shadow-md">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i class="fa-solid fa-users-rays text-amber-300 text-lg shrink-0"></i>
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-bold text-blue-100 uppercase tracking-wider">Terverifikasi • Aktif</p>
+                                <p class="text-sm font-extrabold truncate">Admin Gabungan 5 Masjid</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="lockAdminRole('gabungan')" class="bg-rose-500/80 hover:bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/20" title="Kunci & Keluar">
+                                <i class="fa-solid fa-lock"></i>
+                            </button>
+                            <button type="button" onclick="openAdminTab('gate')" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-white/25">
+                                Ganti
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/75 p-1 rounded-2xl">
+                        <button type="button" id="adm-gab-tab1" onclick="switchGabSubTab('masjid')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold bg-white text-blue-700 shadow-sm">
+                            1. ZIS per Masjid
+                        </button>
+                        <button type="button" id="adm-gab-tab2" onclick="switchGabSubTab('ied')" class="py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600">
+                            2. Sholat Ied (2 Versi)
+                        </button>
+                    </div>
+
+                    <!-- SUB-PANEL 1: ENTRI ZIS PER MASJID -->
+                    <div id="adm-gab-panel-masjid" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-800">Entri Perolehan ZIS 5 Masjid</h4>
+                            <p class="text-[11px] text-slate-500">Pilih masjid Anda dulu, isi kolom yang ingin diperbarui, lalu klik Simpan. Kolom otomatis kosong setelah tersimpan.</p>
+                        </div>
+
+                        <select id="filter-masjid-select" class="w-full bg-blue-50 border-2 border-blue-300 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-blue-900 focus:outline-none">
+                            <option value="">-- Pilih Masjid Anda di Sini --</option>
+                            <option value="0">1. Masjid Al-Marhamah (Perum Candi Gebang)</option>
+                            <option value="1">2. Masjid Al-Muttaqin (Jetis)</option>
+                            <option value="2">3. Masjid Al-Hidayah (Krajan)</option>
+                            <option value="3">4. Masjid Baitul Makmur (Dusun Gebang)</option>
+                            <option value="4">5. Masjid Nurul Jariyah (Perum Jambusari)</option>
+                        </select>
+
+                        <div id="adm-masjid-placeholder" class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500">
+                            <i class="fa-solid fa-hand-pointer text-blue-500 text-xl mb-2 block"></i>
+                            Pilih salah satu masjid di atas agar formulir entri muncul dan tidak salah mengisi masjid lain.
+                        </div>
+
+                        <div id="adm-masjid-form-wrap" class="hidden space-y-3.5">
+                            <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3.5 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p id="sel-masjid-title" class="text-xs font-extrabold text-blue-900">-</p>
+                                    <span id="sel-masjid-updated" class="text-[10px] font-semibold text-blue-700">Update: -</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700">
+                                    <div>Beras: <strong id="cur-m-beras" class="text-emerald-700">0 Kg</strong></div>
+                                    <div>Mustahik: <strong id="cur-m-mustahik" class="text-blue-700">0 Jiwa</strong></div>
+                                    <div>Fitrah Uang: <strong id="cur-m-fuang">Rp 0</strong></div>
+                                    <div>Maal: <strong id="cur-m-maal">Rp 0</strong></div>
+                                    <div>Fidyah: <strong id="cur-m-fidyah">Rp 0</strong></div>
+                                    <div>Infak: <strong id="cur-m-infak">Rp 0</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Fitrah Beras Baru (Kg)</label>
+                                    <input type="text" inputmode="decimal" id="m-inp-beras" data-format="decimal" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Fitrah Uang Baru (Rp)</label>
+                                    <input type="text" inputmode="numeric" id="m-inp-fuang" data-format="rupiah" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Zakat Maal Baru (Rp)</label>
+                                    <input type="text" inputmode="numeric" id="m-inp-maal" data-format="rupiah" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Fidyah Baru (Rp)</label>
+                                    <input type="text" inputmode="numeric" id="m-inp-fidyah" data-format="rupiah" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Infak Umum Baru (Rp)</label>
+                                    <input type="text" inputmode="numeric" id="m-inp-infak" data-format="rupiah" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-emerald-700 mb-1">Mustahik Baru (Jiwa)</label>
+                                    <input type="text" inputmode="numeric" id="m-inp-mustahik" data-format="rupiah" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-emerald-800 focus:bg-white focus:border-emerald-500 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <button type="button" id="btn-save-selected-masjid" class="w-full py-3 rounded-xl strip-gabungan text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span id="btn-save-masjid-label">Simpan Data Masjid</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SUB-PANEL 2: INFO SHOLAT IDUL FITRI (KHGT & KEMENAG + KAS) -->
+                    <div id="adm-gab-panel-ied" class="hidden space-y-4">
+                        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-[11px] text-blue-900 leading-relaxed">
+                            <i class="fa-solid fa-circle-info mr-1"></i>
+                            Cukup isi kolom yang ingin diubah. Kolom kosong tetap memakai data tersimpan, dan setelah disimpan seluruh input otomatis dikosongkan.
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 shadow-sm space-y-2.5">
+                            <div class="flex items-center justify-between pb-2 border-b border-emerald-100">
+                                <h4 class="text-xs font-extrabold text-emerald-900 uppercase">1. Versi Hisab (KHGT)</h4>
+                                <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">KHGT</span>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Hari & Tanggal <span id="hint-khgt-tgl" class="font-normal text-emerald-700"></span></label>
+                                <input type="text" id="inp-khgt-tanggal" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Waktu <span id="hint-khgt-waktu" class="font-normal text-emerald-700"></span></label>
+                                <input type="text" id="inp-khgt-waktu" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Lokasi <span id="hint-khgt-lokasi" class="font-normal text-emerald-700"></span></label>
+                                <input type="text" id="inp-khgt-lokasi" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Khatib <span id="hint-khgt-khatib" class="font-normal text-emerald-700"></span></label>
+                                    <input type="text" id="inp-khgt-khatib" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-emerald-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Imam <span id="hint-khgt-imam" class="font-normal text-emerald-700"></span></label>
+                                    <input type="text" id="inp-khgt-imam" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-emerald-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 border-2 border-blue-200 shadow-sm space-y-2.5">
+                            <div class="flex items-center justify-between pb-2 border-b border-blue-100">
+                                <h4 class="text-xs font-extrabold text-blue-900 uppercase">2. Versi Rukyah (Kemenag)</h4>
+                                <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">Kemenag</span>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Hari & Tanggal <span id="hint-kemenag-tgl" class="font-normal text-blue-700"></span></label>
+                                <input type="text" id="inp-kemenag-tanggal" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Waktu <span id="hint-kemenag-waktu" class="font-normal text-blue-700"></span></label>
+                                <input type="text" id="inp-kemenag-waktu" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Lokasi <span id="hint-kemenag-lokasi" class="font-normal text-blue-700"></span></label>
+                                <input type="text" id="inp-kemenag-lokasi" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Khatib <span id="hint-kemenag-khatib" class="font-normal text-blue-700"></span></label>
+                                    <input type="text" id="inp-kemenag-khatib" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Imam <span id="hint-kemenag-imam" class="font-normal text-blue-700"></span></label>
+                                    <input type="text" id="inp-kemenag-imam" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                            <h4 class="text-xs font-extrabold text-slate-800 uppercase">3. Kas Pelaksanaan Sholat Idul Fitri</h4>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <div class="flex flex-col mb-1">
+                                        <label class="text-[10px] font-bold text-slate-600">Infak Ied (Rp)</label>
+                                        <span id="cur-ied-infak" class="text-[10px] font-bold text-emerald-700">Tersimpan: Rp 0</span>
+                                    </div>
+                                    <input type="text" inputmode="numeric" id="inp-ied-infak" data-format="rupiah" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <div class="flex flex-col mb-1">
+                                        <label class="text-[10px] font-bold text-slate-600">Operasional (Rp)</label>
+                                        <span id="cur-ied-operasional" class="text-[10px] font-bold text-amber-700">Tersimpan: Rp 0</span>
+                                    </div>
+                                    <input type="text" inputmode="numeric" id="inp-ied-operasional" data-format="rupiah" placeholder="Kosong = tetap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold focus:bg-white focus:border-blue-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-save-ied" class="w-full py-3.5 rounded-xl strip-gabungan text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Simpan Info & Kas Sholat Idul Fitri</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM NAVIGATION BAR                                     -->
+        <!-- ========================================================= -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-6px_24px_rgba(15,23,42,0.06)] z-40 px-2 pt-2 pb-2.5" aria-label="Navigasi Utama">
+            <div class="grid grid-cols-5 items-end text-center">
+                <button type="button" data-nav="beranda" onclick="navigateTo('beranda')" class="nav-btn nav-active flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors">
+                    <i class="fa-solid fa-house text-lg leading-none"></i>
+                    <span class="text-[10px]">Beranda</span>
+                    <span class="nav-dot w-1.5 h-1.5 rounded-full bg-emerald-600 opacity-0 transition-opacity"></span>
+                </button>
+
+                <button type="button" data-nav="jadwal" onclick="navigateTo('jadwal')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors">
+                    <i class="fa-regular fa-calendar-days text-lg leading-none"></i>
+                    <span class="text-[10px]">Jadwal</span>
+                    <span class="nav-dot w-1.5 h-1.5 rounded-full bg-emerald-600 opacity-0 transition-opacity"></span>
+                </button>
+
+                <div class="flex flex-col items-center justify-center -mt-7">
+                    <button type="button" data-nav="zis" onclick="navigateTo('zis')" class="center-fab w-14 h-14 rounded-full text-white flex items-center justify-center active:scale-95 transition-transform" aria-label="Laporan ZIS">
+                        <i class="fa-solid fa-hand-holding-heart text-xl text-amber-200"></i>
+                    </button>
+                    <span id="nav-zis-label" class="text-[10px] font-bold text-slate-500 mt-1">ZIS</span>
+                </div>
+
+                <button type="button" data-nav="infak" onclick="navigateTo('infak')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors">
+                    <i class="fa-solid fa-coins text-lg leading-none"></i>
+                    <span class="text-[10px]">Infak</span>
+                    <span class="nav-dot w-1.5 h-1.5 rounded-full bg-emerald-600 opacity-0 transition-opacity"></span>
+                </button>
+
+                <button type="button" data-nav="admin" onclick="openAdminTab('gate')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors">
+                    <i class="fa-regular fa-user text-lg leading-none"></i>
+                    <span class="text-[10px]">Admin</span>
+                    <span class="nav-dot w-1.5 h-1.5 rounded-full bg-emerald-600 opacity-0 transition-opacity"></span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- MODAL LIGHTBOX GALERI -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox()">
+        <div class="max-w-lg w-full bg-white rounded-3xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="relative bg-slate-900">
+                <img id="lightbox-img" src="" alt="Preview Foto" class="w-full max-h-[70vh] object-contain mx-auto">
+                <button type="button" onclick="closeLightbox()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4">
+                <p id="lightbox-caption" class="text-xs sm:text-sm font-bold text-slate-700"></p>
+            </div>
+        </div>
+    </div>
+
+<!-- === AKHIR BAGIAN 2 (PASTE BAGIAN 3 TEPAT DI BAWAH BARIS INI) === -->
+
