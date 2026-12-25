@@ -1437,7 +1437,7 @@
 
 <!-- === AKHIR BAGIAN 2 (PASTE BAGIAN 3 TEPAT DI BAWAH BARIS INI) === -->
         <!-- ========================================================= -->
-    <!-- JAVASCRIPT TERPADU (4 PIN ADMIN + INFAK QRIS + GALERI)    -->
+    <!-- JAVASCRIPT TERPADU (4 PIN + QRIS + DRIVE + EFEK AGENDA)   -->
     <!-- ========================================================= -->
     <script>
         const GAS_URL = 'https://script.google.com/macros/s/AKfycbxezH0aqwgUkC0i_CQnAO9Q8DFfp92k02bYE69ln8VROaAWmkDqWA9UKoJQPb_QvYYkiQ/exec';
@@ -1553,6 +1553,104 @@
             infak: null,
             umum: null,
             gabungan: null
+        };
+
+        // --- KOMPRESI & UPLOAD FOTO GALERI KE GOOGLE DRIVE ---
+        const compressImageToBase64 = (file, maxDim = 1000, quality = 0.78) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onerror = () => reject(new Error('File bukan gambar yang valid.'));
+                img.onload = () => {
+                    let { width, height } = img;
+                    if (width > maxDim || height > maxDim) {
+                        if (width >= height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    if (dataUrl.length > 150000) {
+                        dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+                    }
+                    const base64 = dataUrl.split(',')[1] || '';
+                    const sizeKB = Math.round((base64.length * 3) / 4 / 1024);
+                    resolve({ base64, dataUrl, sizeKB });
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        const uploadGaleriPhotoToDrive = async (file, card) => {
+            if (!unlockedPins.umum) {
+                showPinLockScreen('umum');
+                return;
+            }
+
+            const uploadBtn = card.querySelector('.btn-upload-foto');
+            const statusEl = card.querySelector('.upload-status');
+            const urlInput = card.querySelector('.row-galeri-url');
+            const previewImg = card.querySelector('.row-galeri-preview');
+            const previewEmpty = card.querySelector('.row-galeri-empty');
+
+            const origBtnHtml = uploadBtn.innerHTML;
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengunggah...';
+            statusEl.textContent = 'Mengompres foto agar ringan...';
+            statusEl.className = 'upload-status text-[10px] font-semibold text-amber-700';
+
+            try {
+                const { base64, dataUrl, sizeKB } = await compressImageToBase64(file);
+
+                previewImg.src = dataUrl;
+                previewImg.classList.remove('hidden');
+                previewEmpty.classList.add('hidden');
+                statusEl.textContent = `Mengunggah ke Google Drive (${sizeKB} KB)...`;
+
+                const safeName = `ramadhan1448h_${Date.now()}.jpg`;
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'upload_galeri',
+                        pin: unlockedPins.umum,
+                        base64,
+                        mimeType: 'image/jpeg',
+                        filename: safeName
+                    })
+                });
+                const json = await res.json();
+                if (json.status !== 'ok' || !json.url) {
+                    throw new Error(json.message || 'Gagal mengunggah foto ke Drive.');
+                }
+
+                urlInput.value = json.url;
+                previewImg.src = json.url;
+                statusEl.textContent = `✓ Terunggah (${sizeKB} KB). Klik tombol Simpan di bawah agar tampil di web.`;
+                statusEl.className = 'upload-status text-[10px] font-bold text-emerald-700';
+                showToast('Foto berhasil masuk Google Drive! Isi keterangan lalu klik Simpan.');
+            } catch (err) {
+                statusEl.textContent = `Gagal: ${err.message}`;
+                statusEl.className = 'upload-status text-[10px] font-bold text-rose-600';
+                showToast('Gagal upload foto: ' + err.message, true);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = origBtnHtml;
+            }
         };
 
         // --- AUTO-SLIDE & INDIKATOR TITIK CAROUSEL GALERI ---
@@ -1847,6 +1945,43 @@
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[t] || t));
 
+        // --- PARSER EFEK TEKS AMAN (MODEL HURUF, TEBAL, MIRING, WARNA) ---
+        const formatRichText = (str) => {
+            let html = escapeHTML(str);
+            const rules = [
+                [/\[b\]([\s\S]*?)\[\/b\]/gi, '<strong class="font-bold text-slate-900">$1</strong>'],
+                [/\[i\]([\s\S]*?)\[\/i\]/gi, '<em class="italic">$1</em>'],
+                [/\[u\]([\s\S]*?)\[\/u\]/gi, '<span class="underline">$1</span>'],
+                [/\[besar\]([\s\S]*?)\[\/besar\]/gi, '<span class="text-sm font-semibold">$1</span>'],
+                [/\[arab\]([\s\S]*?)\[\/arab\]/gi, '<span class="font-amiri text-base leading-relaxed">$1</span>'],
+                [/\[serif\]([\s\S]*?)\[\/serif\]/gi, '<span style="font-family: Georgia, serif;">$1</span>'],
+                [/\[mono\]([\s\S]*?)\[\/mono\]/gi, '<span class="font-mono text-[11px] bg-slate-100 px-1 rounded">$1</span>'],
+                [/\[hijau\]([\s\S]*?)\[\/hijau\]/gi, '<span class="text-emerald-700">$1</span>'],
+                [/\[merah\]([\s\S]*?)\[\/merah\]/gi, '<span class="text-rose-600">$1</span>'],
+                [/\[biru\]([\s\S]*?)\[\/biru\]/gi, '<span class="text-blue-700">$1</span>'],
+                [/\[emas\]([\s\S]*?)\[\/emas\]/gi, '<span class="text-amber-700">$1</span>']
+            ];
+            rules.forEach(([regex, rep]) => { html = html.replace(regex, rep); });
+            return html;
+        };
+
+        const wrapTextareaTag = (textarea, tag) => {
+            const start = textarea.selectionStart ?? textarea.value.length;
+            const end = textarea.selectionEnd ?? textarea.value.length;
+            const selected = textarea.value.slice(start, end);
+            const openTag = `[${tag}]`;
+            const closeTag = `[/${tag}]`;
+            const replacement = selected ? `${openTag}${selected}${closeTag}` : `${openTag}teks${closeTag}`;
+            textarea.value = textarea.value.slice(0, start) + replacement + textarea.value.slice(end);
+            textarea.focus();
+            if (selected) {
+                textarea.setSelectionRange(start + replacement.length, start + replacement.length);
+            } else {
+                textarea.setSelectionRange(start + openTag.length, start + openTag.length + 4);
+            }
+            textarea.dispatchEvent(new Event('input'));
+        };
+
         const setElText = (id, text) => {
             const el = document.getElementById(id);
             if (el) el.textContent = text;
@@ -2043,7 +2178,6 @@
                 return;
             }
 
-            // Cek jika admin salah pilih gerbang peran
             const matchedOther = ROLE_KEYS.find((r) => r !== pendingLockRole && ADMIN_ROLES[r].pin.toLowerCase() === normPin);
             if (matchedOther) {
                 showErr(`PIN salah untuk panel ini! PIN tersebut milik ${ADMIN_ROLES[matchedOther].name}. Silakan klik Kembali untuk memilih panel yang tepat.`);
@@ -2223,7 +2357,7 @@
                 }).join('');
             }
 
-            // 3. Agenda Ramadhan
+            // 3. Agenda Ramadhan (MENDUKUNG SPASI, BARIS BARU & EFEK TEKS)
             const agenda = Array.isArray(data.agenda) ? data.agenda : [];
             const agendaContainer = document.getElementById('agenda-container');
             if (agenda.length === 0) {
@@ -2239,8 +2373,7 @@
                                 <span class="text-[11px] font-bold text-amber-700"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(item.jam || item.waktu || 'Tentatif')}</span>
                             </div>
                             <h4 class="text-sm font-extrabold text-slate-800">${escapeHTML(item.judul || item.nama || 'Kegiatan Ramadhan')}</h4>
-                            ${item.deskripsi ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap break-words">${escapeHTML(item.deskripsi)}</p>` : ''}
-
+                            ${item.deskripsi ? `<div class="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap break-words">${formatRichText(item.deskripsi)}</div>` : ''}
                             <div class="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1 border-t border-slate-100">
                                 <i class="fa-solid fa-location-dot text-emerald-600"></i>
                                 <span>${escapeHTML(item.lokasi || 'Masjid Al-Marhamah')}</span>
@@ -2286,7 +2419,7 @@
             setElText('total-gabungan-harian', formatRp(totGabHarian));
             setElText('home-sum-infak', formatRp(totGabHarian));
 
-            // 5. Galeri Foto + Carousel Ken Burns (FIX: pakai data-attribute agar aman tanda petik)
+            // 5. Galeri Foto + Carousel Ken Burns
             const rawGaleri = (Array.isArray(data.galeri) && data.galeri.length > 0) ? data.galeri : FALLBACK_GALERI;
             const validGaleri = rawGaleri.map((g) => {
                 const isObj = g && typeof g === 'object';
@@ -2480,7 +2613,7 @@
             return card;
         };
 
-        // --- FORM BUILDER ADMIN: KULTUM & IMAM ---
+        // --- FORM BUILDER ADMIN: KULTUM & IMAM (IMAM SHOLAT ISYA' & TARAWIH) ---
         const addNextKultumRow = (scrollAndFocus = true) => {
             const rows = document.querySelectorAll('#adm-kultum-list .adm-kultum-row');
             let nextDayNum = rows.length + 1;
@@ -2529,7 +2662,7 @@
                     </div>
                     <input type="text" class="row-kultum-penceramah w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800" value="${escapeHTML(penceramah)}" placeholder="Nama Penceramah Kultum Subuh">
                     <input type="text" class="row-kultum-judul w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-700" value="${escapeHTML(judul)}" placeholder="Judul / Tema Kultum">
-                    <input type="text" class="row-kultum-imam w-full bg-white border border-teal-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-900" value="${escapeHTML(imam)}" placeholder="Imam sholat Isya' dan Tarawih, Subuh">
+                    <input type="text" class="row-kultum-imam w-full bg-white border border-teal-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-900" value="${escapeHTML(imam)}" placeholder="Imam Sholat Isya' & Tarawih">
                 </div>
                 <div class="flex flex-col justify-between gap-1.5 shrink-0 w-12">
                     <button type="button" class="btn-del h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-xs" title="Hapus baris ini">
@@ -2551,6 +2684,7 @@
             return card;
         };
 
+        // --- FORM BUILDER ADMIN: AGENDA DENGAN TOOLBAR EFEK TEKS & PREVIEW ---
         const appendAdmAgenda = (hari = '', jam = '', judul = '', deskripsi = '', lokasi = 'Masjid Al-Marhamah') => {
             const list = document.getElementById('adm-agenda-list');
             list.querySelector('.empty-note')?.remove();
@@ -2566,31 +2700,118 @@
                     <button type="button" class="btn-del text-rose-500 hover:text-rose-700 p-1.5 text-xs"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
                 <input type="text" class="row-agenda-judul w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold" value="${escapeHTML(judul)}" placeholder="Judul Kegiatan">
-                <textarea rows="4" class="row-agenda-desc w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" placeholder="Deskripsi singkat...">${escapeHTML(deskripsi)}</textarea>
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-1 bg-white border border-slate-200 rounded-lg p-1.5">
+                        <button type="button" data-tag="b" class="btn-fmt px-2 py-1 rounded bg-slate-100 hover:bg-emerald-100 text-[11px] font-extrabold text-slate-800" title="Tebal">B</button>
+                        <button type="button" data-tag="i" class="btn-fmt px-2 py-1 rounded bg-slate-100 hover:bg-emerald-100 text-[11px] italic font-serif text-slate-800" title="Miring">I</button>
+                        <button type="button" data-tag="u" class="btn-fmt px-2 py-1 rounded bg-slate-100 hover:bg-emerald-100 text-[11px] underline text-slate-800" title="Garis Bawah">U</button>
+                        <button type="button" data-tag="besar" class="btn-fmt px-2 py-1 rounded bg-slate-100 hover:bg-emerald-100 text-[10px] font-bold text-slate-700" title="Huruf Lebih Besar">A+</button>
+                        <span class="w-px h-4 bg-slate-200 mx-0.5"></span>
+                        <button type="button" data-tag="arab" class="btn-fmt px-2 py-1 rounded bg-slate-100 hover:bg-emerald-100 text-[11px] font-amiri text-slate-800" title="Model Huruf Arab / Amiri">Amiri</button>
+                        <button type="button" data-tag="serif" class="btn-fmt px-2 py-1 rounded bg-slate-100 hover:bg-emerald-100 text-[10px] text-slate-800" style="font-family: Georgia, serif;" title="Model Huruf Klasik">Klasik</button>
+                        <button type="button" data-tag="mono" class="btn-fmt px-2 py-1 rounded bg-slate-100 hover:bg-emerald-100 text-[10px] font-mono text-slate-800" title="Model Huruf Mesin Ketik">Mono</button>
+                        <span class="w-px h-4 bg-slate-200 mx-0.5"></span>
+                        <button type="button" data-tag="hijau" class="btn-fmt w-5 h-5 rounded-full bg-emerald-600 border border-white shadow-sm" title="Warna Hijau"></button>
+                        <button type="button" data-tag="merah" class="btn-fmt w-5 h-5 rounded-full bg-rose-600 border border-white shadow-sm" title="Warna Merah"></button>
+                        <button type="button" data-tag="biru" class="btn-fmt w-5 h-5 rounded-full bg-blue-600 border border-white shadow-sm" title="Warna Biru"></button>
+                        <button type="button" data-tag="emas" class="btn-fmt w-5 h-5 rounded-full bg-amber-600 border border-white shadow-sm" title="Warna Emas"></button>
+                    </div>
+                    <textarea rows="4" class="row-agenda-desc w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" placeholder="Tulis deskripsi atau susunan acara (blok kata lalu ketuk tombol efek di atas)...">${escapeHTML(deskripsi)}</textarea>
+                    <div class="row-agenda-preview-wrap ${deskripsi ? '' : 'hidden'} bg-emerald-50/50 border border-emerald-200/80 rounded-lg p-2">
+                        <p class="text-[9px] font-bold text-emerald-700 uppercase mb-1">Preview Tampilan:</p>
+                        <div class="row-agenda-preview text-xs text-slate-700 leading-relaxed whitespace-pre-wrap break-words">${deskripsi ? formatRichText(deskripsi) : ''}</div>
+                    </div>
+                </div>
                 <input type="text" class="row-agenda-lokasi w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" value="${escapeHTML(lokasi)}" placeholder="Lokasi">
             `;
+
+            const descEl = card.querySelector('.row-agenda-desc');
+            const prevWrap = card.querySelector('.row-agenda-preview-wrap');
+            const prevEl = card.querySelector('.row-agenda-preview');
+
+            const syncPreview = () => {
+                const v = descEl.value;
+                prevWrap.classList.toggle('hidden', !v.trim());
+                prevEl.innerHTML = formatRichText(v);
+            };
+
+            descEl.addEventListener('input', syncPreview);
+            card.querySelectorAll('.btn-fmt').forEach((btn) => {
+                btn.addEventListener('click', () => wrapTextareaTag(descEl, btn.dataset.tag));
+            });
             card.querySelector('.btn-del').addEventListener('click', () => {
                 if (confirm('Hapus agenda ini?')) card.remove();
             });
             list.appendChild(card);
         };
 
+        // --- FORM BUILDER ADMIN: GALERI DENGAN UPLOAD LANGSUNG KE GOOGLE DRIVE ---
         const appendAdmGaleri = (url = '', caption = '') => {
             const list = document.getElementById('adm-galeri-list');
             list.querySelector('.empty-note')?.remove();
             const card = document.createElement('div');
-            card.className = 'adm-galeri-row bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2';
+            card.className = 'adm-galeri-row bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5';
+
+            const hasUrl = Boolean(String(url || '').trim());
             card.innerHTML = `
-                <div class="flex items-center justify-between gap-2">
-                    <input type="text" class="row-galeri-url flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" value="${escapeHTML(url)}" placeholder="img/1.jpg">
-                    <button type="button" class="btn-del text-rose-500 hover:text-rose-700 p-1.5 text-xs"><i class="fa-solid fa-trash-can"></i></button>
+                <div class="flex items-start gap-2.5">
+                    <div class="w-16 h-16 rounded-xl bg-slate-200 border border-slate-300 overflow-hidden shrink-0 flex items-center justify-center relative">
+                        <img src="${hasUrl ? escapeHTML(url) : ''}" alt="Preview" class="row-galeri-preview w-full h-full object-cover ${hasUrl ? '' : 'hidden'}">
+                        <div class="row-galeri-empty text-slate-400 text-center text-[10px] px-1 ${hasUrl ? 'hidden' : ''}">
+                            <i class="fa-regular fa-image text-base block"></i>
+                            <span>Kosong</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <input type="file" accept="image/*" class="row-galeri-file hidden">
+                            <button type="button" class="btn-upload-foto flex-1 py-2 px-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-[11px] font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span>${hasUrl ? 'Ganti Foto dari HP' : 'Upload Foto dari HP'}</span>
+                            </button>
+                            <button type="button" class="btn-del h-8 w-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-xs shrink-0" title="Hapus foto ini">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                        <p class="upload-status text-[10px] text-slate-500 leading-tight">${hasUrl ? 'Foto siap. Bisa ganti langsung dari HP.' : 'Pilih foto dari HP — otomatis kompres & masuk Drive.'}</p>
+                    </div>
                 </div>
-                <input type="text" class="row-galeri-caption w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" value="${escapeHTML(caption)}" placeholder="Keterangan foto">
+                <input type="text" class="row-galeri-url w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-600" value="${escapeHTML(url)}" placeholder="Link otomatis terisi setelah upload (atau ketik img/1.jpg)">
+                <input type="text" class="row-galeri-caption w-full bg-white border border-slate-300 focus:border-teal-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800" value="${escapeHTML(caption)}" placeholder="Keterangan foto (contoh: Sholat Tarawih Malam ke-1)">
             `;
+
+            const fileInput = card.querySelector('.row-galeri-file');
+            const uploadBtn = card.querySelector('.btn-upload-foto');
+            const urlInput = card.querySelector('.row-galeri-url');
+            const previewImg = card.querySelector('.row-galeri-preview');
+            const previewEmpty = card.querySelector('.row-galeri-empty');
+
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) return;
+                uploadGaleriPhotoToDrive(file, card);
+                fileInput.value = '';
+            });
+
+            urlInput.addEventListener('change', () => {
+                const v = urlInput.value.trim();
+                if (v) {
+                    previewImg.src = v;
+                    previewImg.classList.remove('hidden');
+                    previewEmpty.classList.add('hidden');
+                } else {
+                    previewImg.classList.add('hidden');
+                    previewEmpty.classList.remove('hidden');
+                }
+            });
+
             card.querySelector('.btn-del').addEventListener('click', () => {
                 if (confirm('Hapus foto galeri ini?')) card.remove();
             });
+
             list.appendChild(card);
+            return card;
         };
 
         const clearInputsByIds = (ids) => {
@@ -2674,7 +2895,7 @@
             const galeriListEl = document.getElementById('adm-galeri-list');
             galeriListEl.innerHTML = '';
             const galeris = Array.isArray(data.galeri) ? data.galeri : [];
-            if (galeris.length === 0) galeriListEl.innerHTML = '<p class="empty-note text-center text-xs text-slate-400 py-3">Belum ada foto galeri.</p>';
+            if (galeris.length === 0) galeriListEl.innerHTML = '<p class="empty-note text-center text-xs text-slate-400 py-3">Belum ada foto galeri. Ketuk <strong>+ Foto</strong> lalu unggah langsung dari HP.</p>';
             else galeris.forEach((i) => appendAdmGaleri(i.url, i.caption));
 
             updateSelectedMasjidView();
@@ -3124,6 +3345,15 @@
 
         // --- INIT ---
         window.addEventListener('DOMContentLoaded', () => {
+            // Otomatis perbarui label teks Imam di Bagian 1 & 2 menjadi Isya' & Tarawih
+            document.querySelectorAll('#subpanel-kultum p, #admin-panel-umum p').forEach((p) => {
+                if (p.innerHTML.includes('Maghrib')) {
+                    p.innerHTML = p.innerHTML
+                        .replace(/merangkap Maghrib,\s*Isya',\s*Tarawih\s*(?:&amp;|&)\s*Subuh/gi, "bertugas untuk Sholat Isya' &amp; Tarawih")
+                        .replace(/Maghrib,\s*Isya',\s*Tarawih\s*(?:&amp;|&)\s*Subuh/gi, "Isya' &amp; Tarawih");
+                }
+            });
+
             bindNumberFormatters(document);
             updateCountdownsNow();
             setInterval(updateCountdownsNow, 1000);
@@ -3152,8 +3382,8 @@
                 appendAdmAgenda('', '', '', '', 'Masjid Al-Marhamah');
             });
             document.getElementById('btn-add-galeri').addEventListener('click', () => {
-                const n = document.querySelectorAll('#adm-galeri-list .adm-galeri-row').length + 1;
-                appendAdmGaleri(`img/${n}.jpg`, '');
+                const newCard = appendAdmGaleri('', '');
+                if (newCard) newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
 
             // Tombol Admin Gabungan 5 Masjid
@@ -3174,4 +3404,4 @@
     </script>
 </body>
 </html>
-
+                
