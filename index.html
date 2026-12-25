@@ -2239,7 +2239,8 @@
                                 <span class="text-[11px] font-bold text-amber-700"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(item.jam || item.waktu || 'Tentatif')}</span>
                             </div>
                             <h4 class="text-sm font-extrabold text-slate-800">${escapeHTML(item.judul || item.nama || 'Kegiatan Ramadhan')}</h4>
-                            ${item.deskripsi ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(item.deskripsi)}</p>` : ''}
+                            ${item.deskripsi ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap break-words">${escapeHTML(item.deskripsi)}</p>` : ''}
+
                             <div class="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1 border-t border-slate-100">
                                 <i class="fa-solid fa-location-dot text-emerald-600"></i>
                                 <span>${escapeHTML(item.lokasi || 'Masjid Al-Marhamah')}</span>
