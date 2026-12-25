@@ -2566,7 +2566,7 @@
                     <button type="button" class="btn-del text-rose-500 hover:text-rose-700 p-1.5 text-xs"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
                 <input type="text" class="row-agenda-judul w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold" value="${escapeHTML(judul)}" placeholder="Judul Kegiatan">
-                <textarea rows="2" class="row-agenda-desc w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" placeholder="Deskripsi singkat...">${escapeHTML(deskripsi)}</textarea>
+                <textarea rows="4" class="row-agenda-desc w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" placeholder="Deskripsi singkat...">${escapeHTML(deskripsi)}</textarea>
                 <input type="text" class="row-agenda-lokasi w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" value="${escapeHTML(lokasi)}" placeholder="Lokasi">
             `;
             card.querySelector('.btn-del').addEventListener('click', () => {
